@@ -2,6 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+  <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" href="logo.png">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="AirDrop Web">
+
 <title>Voice Assistant</title>
 <meta name="claude:search" content="A voice assistant with a glowing blue orb. Tap the orb or the mic, speak, and it answers aloud. It also has a text box, captions, mute and speech settings. Looks like the ChatGPT or Gemini voice mode.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,11 +30,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .top{display:flex;justify-content:flex-end;padding:12px 16px}
 .pill{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(120,135,145,.18);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.45);box-shadow:0 2px 10px rgba(0,0,0,.06)}
 .pill .ic[aria-pressed="true"]{background:var(--bar);color:var(--fg);box-shadow:0 1px 4px rgba(0,0,0,.14)}
-.ic{width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:var(--mut);display:grid;place-items:center;cursor:pointer}
+.ic{width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:var(--mut);display:grid;place-items:center;cursor:default}
 .ic[aria-pressed="true"]{color:var(--fg);background:var(--chip)}
 .ic svg,.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0 24px;min-height:0}
-.orb{width:min(250px,62vw);aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,255,255,.55);cursor:pointer;padding:0;position:relative;display:grid;place-items:center;overflow:hidden;
+.orb{width:min(250px,62vw);aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,255,255,.55);cursor:default;padding:0;position:relative;display:grid;place-items:center;overflow:hidden;
 background:radial-gradient(circle at 50% 6%,#ffc84a 0,transparent 46%),radial-gradient(circle at 88% 22%,#ffb259 0,transparent 34%),radial-gradient(circle at 10% 62%,#ff9a5e 0,transparent 36%),radial-gradient(circle at 6% 36%,#f4d6ff 0,transparent 30%),radial-gradient(circle at 55% 56%,#3db35c 0,transparent 56%),radial-gradient(circle at 82% 96%,#7ff6e8 0,transparent 42%),radial-gradient(circle at 18% 92%,#7a8cff 0,transparent 36%),#4cc277;
 box-shadow:0 0 0 1px rgba(0,0,0,.06),0 18px 50px -18px rgba(60,160,110,.55);animation:breathe 5s ease-in-out infinite;transition:filter .3s}
 .orb::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:.5;mix-blend-mode:overlay;filter:grayscale(1) contrast(1.4);
@@ -41,7 +53,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
 .panel label{display:block;margin-bottom:12px;color:var(--mut)}
 .panel select,.panel input{width:100%;margin-top:6px;font:inherit;color:var(--fg);background:var(--chip);border:0;border-radius:8px;padding:6px}
 .bar{display:flex;align-items:center;gap:8px;margin:0 12px 14px;padding:6px;background:var(--bar);border:1px solid var(--line);border-radius:999px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
-.btn{width:40px;height:40px;border-radius:50%;border:0;background:var(--chip);color:var(--fg);display:grid;place-items:center;cursor:pointer;flex:none}
+.btn{width:40px;height:40px;border-radius:50%;border:0;background:var(--chip);color:var(--fg);display:grid;place-items:center;cursor:default;flex:none}
 .btn.go{background:var(--btn);color:var(--btnfg)}
 .btn.rec{background:#e5484d;color:#fff}
 #q{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--fg);font:inherit;font-size:1rem;padding:0 6px}
@@ -52,7 +64,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
 .np{position:relative;display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:7px 12px;border-radius:999px;background:rgba(120,135,130,.2);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.45);box-shadow:0 4px 18px rgba(0,0,0,.08)}
 .np[hidden]{display:none}
 .npc{display:flex;align-items:center;gap:0;flex:none}
-.npb{width:34px;height:34px;border:0;background:transparent;color:var(--fg);border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none}
+.npb{width:34px;height:34px;border:0;background:transparent;color:var(--fg);border-radius:50%;display:grid;place-items:center;cursor:default;flex:none}
 .npb svg{width:22px;height:22px;fill:currentColor}
 .npb:active{background:rgba(120,130,140,.25)}
 #art{width:40px;height:40px;border-radius:9px;object-fit:cover;background:linear-gradient(135deg,#ffc84a,#3db35c,#7ff6e8);flex:none}
@@ -61,7 +73,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
 .npt span{font-size:.78rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .npm{position:absolute;right:8px;bottom:calc(100% + 8px);background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:6px;display:none;min-width:160px;box-shadow:0 8px 30px rgba(0,0,0,.14)}
 .npm.on{display:block}
-.npm button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--fg);font:inherit;font-size:.9rem;padding:9px 10px;border-radius:9px;cursor:pointer}
+.npm button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--fg);font:inherit;font-size:.9rem;padding:9px 10px;border-radius:9px;cursor:default}
 .npm button:hover{background:var(--chip)}
 @media (min-width:900px){.orb{width:min(300px,42vh)}.cap{font-size:1.05rem;max-width:560px}}
 </style>
