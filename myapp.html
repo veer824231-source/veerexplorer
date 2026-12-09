@@ -120,6 +120,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
   var hist=[],busy=false,muted=false,caps=true,rec=null,dict=null,sample=null,ctl=null;
   var synth=window.speechSynthesis;
   var handsfree=false;
+  var want=false,micPaused=false,srBroken=false;
   /* ===== Music (added): hidden YouTube player, no new tab ===== */
   var YT_API_KEY=""; /* optional: free YouTube Data API v3 key. Empty = public Invidious/Piped servers */
   var ytp=null,ytReady=null,mq=[],mi=0,mvol=70,ducked=false,lastQ="",fails=0,aud=new Audio();
@@ -144,7 +145,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
       setTimeout(rej,15000);
       new YT.Player("ytHost",{width:200,height:200,playerVars:v,events:{
         onReady:function(e){ytp=e.target;applyVol();res(ytp)},
-        onStateChange:function(e){if(e.data===1){fails=0;setPlaying(true)}if(e.data===2)setPlaying(false);if(e.data===0)nextT(1)},
+        onStateChange:function(e){if(e.data===1){fails=0;var tt=mq[mi];if(tt)tt.started=true;setPlaying(true)}if(e.data===2)setPlaying(false);if(e.data===0)nextT(1)},
         onError:function(){if(++fails>=3){previewFallback();return}nextT(1)},
         onAutoplayBlocked:function(){show("","Tap the orb once, then say the song again.")}
       }});
@@ -171,20 +172,47 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
     try{var r=await searchIT(lastQ);if(!r.length)throw 0;mq=r;playT(0)}catch(e){show("","Couldn’t play any song. Check your internet and try again.")}
   }
   function playT(i){
-    var t=mq[i];if(!t)return;mi=i;
+    var t=mq[i];if(!t)return;mi=i;want=true;micPaused=false;t.started=false;
     showNP(t);if(t.src!=="yt")show("","This is a 30-second preview only.");
     if(t.src==="yt"){
       aud.pause();
-      ensureYT().then(function(p){if(mq[mi]!==t)return;p.loadVideoById(t.id);applyVol()}).catch(previewFallback);
+      ensureYT().then(function(p){
+        if(mq[mi]!==t)return;
+        p.loadVideoById(t.id);applyVol();
+        /* if the video never starts (blocked / not embeddable) move on instead of staying silent */
+        setTimeout(function(){
+          if(mq[mi]===t&&!t.started&&want&&!micPaused){if(++fails>=3)previewFallback();else nextT(1)}
+        },10000);
+      }).catch(previewFallback);
     }else{
       try{if(ytp&&ytp.pauseVideo)ytp.pauseVideo()}catch(e){}
-      aud.src=t.url;applyVol();aud.play().catch(function(){});
+      aud.src=t.url;applyVol();
+      aud.play().catch(function(){show("","Couldn’t start the song. Tap the play button on the player.")});
     }
   }
   aud.addEventListener("ended",function(){nextT(1)});
+  aud.addEventListener("playing",function(){fails=0});
+  aud.addEventListener("error",function(){
+    if(++fails>=3){show("","Couldn’t play any song. Check your internet and try again.");return}
+    nextT(1);
+  });
   function nextT(d){if(mq.length)playT((mi+d+mq.length)%mq.length)}
-  function mPause(){var t=mq[mi];if(!t)return false;if(t.src==="audio")aud.pause();else if(ytp)ytp.pauseVideo();return true}
-  function mResume(){var t=mq[mi];if(!t)return false;if(t.src==="audio")aud.play().catch(function(){});else if(ytp)ytp.playVideo();return true}
+  function mPause(){var t=mq[mi];if(!t)return false;want=false;micPaused=false;if(t.src==="audio")aud.pause();else if(ytp)ytp.pauseVideo();return true}
+  function mResume(){var t=mq[mi];if(!t)return false;want=true;micPaused=false;if(t.src==="audio")aud.play().catch(function(){});else if(ytp)ytp.playVideo();return true}
+  /* Pause the song while the mic is open, otherwise the mic hears the song (lyrics get sent as questions). Resume when voice mode ends. */
+  function micHold(){
+    var t=mq[mi];
+    if(!t||!want||micPaused)return;
+    micPaused=true;
+    try{if(t.src==="audio")aud.pause();else if(ytp)ytp.pauseVideo()}catch(e){}
+  }
+  function micRelease(){
+    if(!micPaused)return;
+    micPaused=false;
+    var t=mq[mi];
+    if(!t||!want)return;
+    try{if(t.src==="audio")aud.play().catch(function(){});else if(ytp)ytp.playVideo()}catch(e){}
+  }
   /* ===== Now Playing capsule (added) ===== */
   var PLAY='<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',mplay=false;
   function setPlaying(b){mplay=b;$("pp").innerHTML=b?PAUSE:PLAY;$("pp").setAttribute("aria-label",b?"Pause":"Play")}
@@ -196,7 +224,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
   }
   function stopMusic(){
     aud.pause();try{if(ytp&&ytp.stopVideo)ytp.stopVideo()}catch(e){}
-    mq=[];setPlaying(false);$("np").hidden=true;$("npm").classList.remove("on");
+    want=false;micPaused=false;mq=[];setPlaying(false);$("np").hidden=true;$("npm").classList.remove("on");
   }
   $("art").onerror=function(){this.style.visibility="hidden"};
   $("pp").onclick=function(){if(mq.length){if(mplay)mPause();else mResume()}};
@@ -260,10 +288,10 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
   }
   /* returns a reply string if the text was a music command, else null */
   async function music(text){
-    var t=text.toLowerCase().replace(/[^\w\s]/g," ").replace(/\s+/g," ").trim();
-    var m=text.match(/\b(?:play|start)\s+(?:some\s+)?(?:music|song|track)\s*(.*)$/i)||text.match(/^\s*play\s+(.+)$/i);
+    var t=text.toLowerCase().replace(/[^\w\s]/g," ").replace(/\b(please|plz)\b/g," ").replace(/\s+/g," ").trim();
+    var m=text.match(/\b(?:play|start)\s+(?:some\s+)?(?:music|song|track)\s*(.*)$/i)||text.match(/^\s*play\s+(.+)$/i)||text.match(/^\s*(.+?)\s+(?:bajao|baja do|chalao|chala do|laga do|lagao|play kar(?:o| do)?)\s*$/i);
     if(m){
-      var qr=(m[1]||"").trim();
+      var qr=(m[1]||"").replace(/^(?:the\s+)?(?:song|track|gaana|gana)\s+/i,"").replace(/\s+(?:on|in)\s+(?:you\s?tube|yt)\b.*$/i,"").replace(/\s+(?:please|for me|now)\s*$/i,"").replace(/[.!?,]+$/,"").trim();
       if(!qr)return "Which song? Say, play, then the song name.";
       lastQ=qr;fails=0;show(text,"Finding music…");
       var r=await searchYT(qr);
@@ -271,16 +299,16 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
       if(!r.length)return "I couldn’t find that song. Try another name.";
       mq=r;playT(0);return "Playing now.";
     }
-    if(/^(pause|stop)( the)?( music| song)?$/.test(t)&&mq.length)return mPause()?"Music paused.":null;
+    if(/^(pause|stop|band kar( do)?|(music|song|gaana|gana) band( kar( do)?)?)( the)?( music| song)?$/.test(t)&&mq.length)return mPause()?"Music paused.":null;
     if(/^(resume|continue)( the)?( music| song)?$/.test(t)&&mq.length)return mResume()?"Resuming.":null;
-    if(/^(next|skip)( song| track)?$/.test(t)&&mq.length){nextT(1);return "Next song."}
-    if(/^(previous|last|back)( song| track)?$/.test(t)&&mq.length){nextT(-1);return "Previous song."}
+    if(/^(next|skip|agla)( song| track| gaana)?$/.test(t)&&mq.length){nextT(1);return "Next song."}
+    if(/^(previous|last|back|pichla)( song| track| gaana)?$/.test(t)&&mq.length){nextT(-1);return "Previous song."}
     if(/^volume (up|increase)|^(louder)/.test(t)&&mq.length){mvol=Math.min(100,mvol+15);applyVol();return "Volume "+mvol+"%."}
     if(/^volume (down|decrease)|^(quieter|softer)/.test(t)&&mq.length){mvol=Math.max(0,mvol-15);applyVol();return "Volume "+mvol+"%."}
     return null;
   }
 
-  function setS(s){app.dataset.s=s;mic.classList.toggle("rec",s==="listening");duck(s==="listening")}
+  function setS(s){app.dataset.s=s;mic.classList.toggle("rec",s==="listening");duck(s==="listening"||s==="speaking");if(s==="idle"&&!handsfree)micRelease()}
   function show(you,ai){
     capt.textContent="";
     if(!caps){return}
@@ -290,7 +318,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
   function stopAll(){
     handsfree=false;
     if(synth)synth.cancel();
-    if(rec){try{rec.abort()}catch(e){}rec=null}
+    if(rec){rec.dead=true;try{rec.abort()}catch(e){}rec=null}
     if(dict){try{dict.stop()}catch(e){}}
     if(ctl){ctl.abort();ctl=null}
     busy=false;setS("idle");
@@ -313,7 +341,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
     busy=true;if(synth)synth.cancel();
     q.value="";
     var mr=await music(text);
-    if(mr!==null){busy=false;setS("idle");show(text,mr);resume();return}
+    if(mr!==null){busy=false;if(want)handsfree=false;setS("idle");show(text,mr);resume();return}
     var lr=local(text);
     if(lr!==null){busy=false;setS("thinking");show(text,lr);speak(lr);return}
     setS("thinking");show(text,"Thinking…");
@@ -341,7 +369,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
   function listen(){
     if(busy)return;
     if(synth)synth.cancel();
-    if(SR){
+    if(SR&&!srBroken){
       var r=new SR();rec=r;
       r.lang=$("lang").value;r.interimResults=true;r.continuous=false;
       var fin="",tmp="",err="";
@@ -353,22 +381,37 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
       r.onerror=function(e){err=e.error||"x"};
       r.onend=function(){
         if(rec===r)rec=null;
+        if(r.dead)return;
         var t=(fin||tmp).trim();
         if(t){ask(t);return}
-        if(err==="not-allowed"||err==="service-not-allowed"){handsfree=false;setS("idle");show("","Microphone is blocked. Allow it in the browser, or type below.");return}
-        if(err&&err!=="no-speech"&&err!=="aborted"){handsfree=false;setS("idle");show("","Voice input isn’t working here. You can type instead.");return}
+        if(err==="not-allowed"||err==="service-not-allowed"){
+          if(dict)srBroken=true;
+          handsfree=false;setS("idle");
+          show("",dict?"The browser mic is blocked here. Tap the orb once more to use the built-in mic.":"Microphone is blocked. Allow it in the browser, or type below.");return;
+        }
+        if(err&&err!=="no-speech"&&err!=="aborted"){
+          if(dict)srBroken=true;
+          handsfree=false;setS("idle");
+          show("",dict?"Voice input failed. Tap the orb once more to try the built-in mic.":"Voice input isn’t working here. You can type instead.");return;
+        }
         if(handsfree&&err!=="aborted"){setTimeout(function(){if(handsfree&&!busy&&!rec)listen()},250);return}
         if(app.dataset.s==="listening")setS("idle");
       };
-      try{r.start();setS("listening");show("","Listening…")}catch(e){rec=null;handsfree=false;setS("idle")}
+      micHold();
+      try{r.start();setS("listening");show("","Listening…")}
+      catch(e){rec=null;handsfree=false;setS("idle");show("","Couldn’t start the microphone. You can type instead.")}
       return;
     }
     if(dict){
-      setS("listening");show("","Listening…");
-      dict.start().catch(function(){handsfree=false;setS("idle");show("","Voice input isn’t available. You can type instead.")});
+      micHold();setS("listening");show("","Listening…");
+      dict.start().catch(function(e){
+        var c=String(e&&(e.code||e.message)||e||"");
+        handsfree=false;setS("idle");
+        show("",c.indexOf("not_granted")>-1?"Microphone permission was declined. You can type instead.":"Voice input isn’t available right now. Tap the orb to try again, or type.");
+      });
       return;
     }
-    handsfree=false;
+    handsfree=false;setS("idle");
     show("","Voice input isn’t supported in this browser. Please type below.");
   }
 
@@ -395,7 +438,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
   $("set").onclick=function(){var p=$("panel");p.classList.toggle("on");this.setAttribute("aria-pressed",p.classList.contains("on"))};
   if(synth&&synth.addEventListener)synth.addEventListener("voiceschanged",function(){});
 
-  if(!SR&&window.claude&&claude.use){
+  if(window.claude&&claude.use){
     claude.use("dictation").then(function(d){
       if(!d)return;dict=d;
       d.onPartial(function(x){show(x.text,"")});
