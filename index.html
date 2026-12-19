@@ -1,166 +1,1414 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="light">
 <head>
-<meta charset="utf-8">
-<title>Yard Siege 3D – Camera Shooter</title>
-<meta name="claude:search" content="A first-person 3D shooter that uses your phone camera as the live background. A lit 3D hand holds a 3D pistol; turn your phone to look around and shoot flying drones. Similar to an AR shooter or Free Fire style arena game.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>
-:root{--bg:#0d1117;--ink:#f2f5f7;--accent:#ff5a36;--ok:#3ddc97;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:none}
-html,body{height:100%;margin:0;color:var(--ink);font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;overflow:hidden;background:linear-gradient(#16222f,#2c3d4d 60%,#1a2128)}
-#cam,#c{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-#hud{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);display:flex;justify-content:space-between;padding:10px 14px;font-size:22px;font-weight:700;pointer-events:none;text-shadow:0 1px 4px #000}
-.bar{width:140px;height:10px;background:#0008;border-radius:5px;overflow:hidden;margin-top:4px}
-#hpf{height:100%;width:100%;background:var(--ok);transition:width .2s}
-.btn{position:fixed;border:3px solid #fff9;border-radius:50%;background:#ff5a36cc;color:#fff;font:700 22px "Barlow Condensed",Arial,sans-serif;display:flex;align-items:center;justify-content:center}
-#fire{right:18px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:96px;height:96px}
-#fire:active{transform:scale(.93)}
-#rel{left:18px;bottom:calc(30px + env(safe-area-inset-bottom,0px));width:72px;height:72px;background:#1f2a36cc;font-size:17px}
-#x{position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none;display:none}
-#x i{position:absolute;background:#fffd;box-shadow:0 0 3px #000}
-#x i:nth-child(1){left:22px;top:0;width:2px;height:14px}#x i:nth-child(2){left:22px;bottom:0;width:2px;height:14px}
-#x i:nth-child(3){top:22px;left:0;height:2px;width:14px}#x i:nth-child(4){top:22px;right:0;height:2px;width:14px}
-#x.hit i{background:var(--accent)}
-.ar{position:fixed;top:50%;width:0;height:0;border:16px solid transparent;display:none;margin-top:-16px}
-#al{left:6px;border-right:22px solid #ff5a36cc;border-left:0}#ar{right:6px;border-left:22px solid #ff5a36cc;border-right:0}
-#hurt{position:fixed;inset:0;background:#ff2828;opacity:0;pointer-events:none}
-#ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#0d1117e6;gap:14px}
-#ov h1{font-size:54px;margin:0;line-height:1}
-#ov p{max-width:340px;margin:0;font-size:20px;line-height:1.3;opacity:.9}
-#go{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:14px 36px;font:700 26px "Barlow Condensed",Arial,sans-serif}
-#msg{font-size:16px;opacity:.7}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#F8FAFC">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="logo.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My App">
+
+    <title>VEER EXPLOREX</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { 
+            --bg: #020617; 
+            --text-main: #e2e8f0; 
+            --card: rgba(30, 41, 59, 0.4); 
+            --border: rgba(99, 102, 241, 0.15); 
+            --nav-bg: rgba(2, 6, 23, 0.8);
+        }
+        .light { 
+            --bg: #f8fafc; 
+            --text-main: #0f172a; 
+            --card: #ffffff; 
+            --border: rgba(0, 0, 0, 0.1); 
+            --nav-bg: rgba(248, 250, 252, 0.8);
+        }
+        
+    body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg); 
+            color: var(--text-main); 
+            transition: all 0.4s ease;
+            overflow-x: hidden;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            
+            /* Chrome, Safari, Edge ke liye ye best kaam karega */
+            zoom: 0.75; 
+        }
+
+        /* Mobile ke liye zoom normal rakho */
+        @media (max-width: 1024px) {
+            body {
+                zoom: 1;
+            }
+        }
+        * {
+            cursor: url('cursor-white.png'), auto !important;
+        }
+        a, button, [role="button"], input, textarea {
+            cursor: url('cursor-white.png'), pointer !important;
+        }
+
+        html.light * {
+            cursor: url('cursor.png'), auto !important;
+        }
+        html.light a, 
+        html.light button, 
+        html.light [role="button"], 
+        html.light input, 
+        html.light textarea {
+            cursor: url('cursor.png'), pointer !important;
+        }
+
+        .glass { background: var(--card); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--border); }
+        
+        nav.glass {
+            background: var(--nav-bg) !important;
+            backdrop-filter: blur(20px) !important;
+            -webkit-backdrop-filter: blur(20px) !important;
+        }
+
+        .grad-text {
+            background: linear-gradient(to right, #6366f1, #22d3ee, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- CONTROLLED TEXT ANIMATION INTERFACE --- */
+        @keyframes customSlideUp {
+            0% { transform: translateY(100%); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .start-hero-anim {
+            animation: customSlideUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+        }
+
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .animate-marquee { animation: marquee 25s linear infinite; }
+        
+        #mobile-nav { transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        #mobile-nav.open { transform: translateX(0); }
+
+        .blob { position: absolute; width: 500px; height: 500px; background: rgba(99, 102, 241, 0.15); filter: blur(100px); border-radius: 50%; z-index: -1; }
+        
+        @keyframes pulse-slow { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        .animate-pulse-slow { animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+        #contact-modal.flex { display: flex !important; opacity: 1; }
+        #modal-content { transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        .float-anim { animation: float 6s ease-in-out infinite; }
+
+        #pwaInstallBtn { display: none; }
+
+        /* ==========================================
+           🚀 FIXED COMPONENT: DYNAMIC BACKGROUND LOADER
+           ========================================== */
+        .welcome-loader {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 134vw !important;  
+            height: 134vh !important;
+            background-color: var(--bg) !important; 
+            z-index: 9999999 !important; 
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+            transform: translate(0, 0) scale(1) !important;
+            transform-origin: top left !important;
+            transition: transform 0.9s cubic-bezier(0.85, 0, 0.15, 1) !important;
+        }
+
+        .loader-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .loader-svg {
+            animation: spinClockwise 1.5s linear infinite;
+        }
+
+        /* 📊 PROGRESS PERCENTAGE STYLING */
+        .loader-percentage {
+            font-size: 48px;
+            font-weight: 800;
+            line-height: 1;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(to bottom, #6366f1, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .loader-text {
+            color: var(--text-main); 
+            font-size: 11px;
+            letter-spacing: 6px;
+            font-weight: 800;
+            opacity: 0.6;
+            text-transform: uppercase;
+        }
+
+        .welcome-loader.loaded {
+            transform: translateY(-135vh) !important;
+            pointer-events: none !important;
+        }
+
+        @keyframes spinClockwise {
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1024px) {
+            .welcome-loader {
+                width: 100vw !important;
+                height: 100vh !important;
+                transform-origin: center center !important;
+            }
+            .welcome-loader.loaded {
+                transform: translateY(-100vh) !important;
+            }
+        }
+    </style>
+
+<style id="veer-notification-styles">
+#vx-notification-trigger{position:fixed;right:22px;top:100px;z-index:180;display:flex;align-items:center;gap:9px;padding:12px 16px;border:1px solid rgba(99,102,241,.28);border-radius:18px;background:rgba(255,255,255,.78);color:#111827;box-shadow:0 12px 35px rgba(15,23,42,.12);backdrop-filter:blur(22px);font:700 12px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+html:not(.light) #vx-notification-trigger{background:rgba(15,23,42,.82);color:#e2e8f0}
+#vx-notification-trigger svg{width:18px;height:18px}
+#vx-notification-count{display:none;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:#4f46e5;color:white;font-size:10px;align-items:center;justify-content:center}
+#vx-notification-panel{position:fixed;right:22px;top:154px;width:min(370px,calc(100vw - 32px));max-height:min(570px,calc(100vh - 180px));overflow:auto;z-index:181;border:1px solid rgba(99,102,241,.2);border-radius:24px;background:rgba(255,255,255,.94);color:#0f172a;box-shadow:0 24px 80px rgba(15,23,42,.22);backdrop-filter:blur(28px);display:none}
+html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e8f0}
+#vx-notification-panel.open{display:block;animation:vxPanelIn .22s ease-out}
+@keyframes vxPanelIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+.vx-n-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid rgba(148,163,184,.2)}
+.vx-n-item{padding:15px 20px;border-bottom:1px solid rgba(148,163,184,.14)}
+.vx-n-item:last-child{border-bottom:0}
+.vx-n-title{font-size:13px;font-weight:800;margin-bottom:4px}
+.vx-n-body{font-size:12px;line-height:1.55;opacity:.68}
+.vx-n-empty{padding:28px 20px;text-align:center;font-size:12px;opacity:.55}
+.vx-n-actions{display:flex;gap:8px;padding:14px 18px;border-top:1px solid rgba(148,163,184,.18)}
+.vx-n-btn{border:0;border-radius:12px;padding:10px 13px;font-size:11px;font-weight:800;cursor:pointer;background:#4f46e5;color:white}
+.vx-n-btn.secondary{background:rgba(148,163,184,.18);color:inherit}
+#vx-notification-toast{position:fixed;right:22px;bottom:24px;z-index:500;max-width:min(360px,calc(100vw - 32px));padding:15px 18px;border-radius:18px;background:#111827;color:white;box-shadow:0 18px 50px rgba(0,0,0,.25);font:12px 'Plus Jakarta Sans',sans-serif;display:none}
+#vx-notification-toast.show{display:block;animation:vxPanelIn .2s ease-out}
+@media(max-width:640px){
+  #vx-notification-trigger{
+    top:100px;
+    bottom:auto;
+    right:14px;
+  }
+  #vx-notification-panel{
+    top:154px;
+    bottom:auto;
+    right:14px;
+  }
+}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+
 </head>
-<body>
-<video id="cam" playsinline muted autoplay style="display:none"></video>
-<canvas id="c"></canvas>
-<div id="hurt"></div>
-<div id="x"><i></i><i></i><i></i><i></i></div>
-<div class="ar" id="al"></div><div class="ar" id="ar"></div>
-<div id="hud"><div>Score <span id="sc">0</span><div class="bar"><div id="hpf"></div></div></div><div>Ammo <span id="am">12</span>/12</div></div>
-<div class="btn" id="rel">Reload</div>
-<div class="btn" id="fire">FIRE</div>
-<div id="ov">
-<h1>Yard Siege 3D</h1>
-<p>Your real camera is the arena. A 3D hand holds a 3D pistol on screen. Turn around to find the drones and shoot them before they reach you. The gun is virtual, so no real weapon is involved.</p>
-<button id="go">Start</button>
-<div id="msg">Allow camera and motion access when asked. Hold your phone upright in a safe, open space.</div>
+<body class="antialiased">
+
+    <div class="welcome-loader" id="welcomeLoader">
+        <div class="loader-content">
+            <svg class="loader-svg" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="2" x2="12" y2="6"></line>
+                <line x1="12" y1="18" x2="12" y2="22"></line>
+                <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
+                <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
+                <line x1="2" y1="12" x2="6" y2="12"></line>
+                <line x1="18" y1="12" x2="22" y2="12"></line>
+                <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
+                <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
+            </svg>
+            <div class="loader-percentage" id="percentCounter">0%</div>
+            <span class="loader-text" id="statusText">Loading System Resources</span>
+        </div>
+    </div>
+
+    <nav class="fixed top-0 w-full z-[100] glass border-b px-4 md:px-12 py-5 flex justify-between items-center">
+        <div class="flex items-center">
+    <a href="#">
+        <img id="siteLogo" src="logo-dark.png" alt="Veer Explorex Logo" class="h-10 w-auto object-contain">
+    </a>
+<span class="text-sm font-bold tracking-widest uppercase text-cyan-400">⚡⚡⚡</span>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+        
+        <div class="hidden lg:flex gap-8 font-bold text-[10px] uppercase tracking-[0.2em] opacity-70">
+            <a href="#hero" class="hover:text-indigo-400 transition">Core</a>
+            <a href="#tech" class="hover:text-indigo-400 transition">Tech</a>
+            <a href="#compare" class="hover:text-indigo-400 transition">Compare</a>
+            <a href="#roadmap" class="hover:text-indigo-400 transition">Roadmap</a>
+            <a href="#pricing" class="hover:text-indigo-400 transition">Plans</a>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <button id="pwaInstallBtn" class="bg-indigo-600/20 border border-indigo-500/50 px-4 py-2 rounded-full font-bold text-[10px] uppercase tracking-widest text-indigo-400 hover:bg-indigo-600 hover:text-white transition-all">
+                Install
+            </button>
+            <button onclick="document.documentElement.classList.toggle('light')" class="p-2 rounded-xl glass">🌓</button>
+            <a href="be.apk" download class="hidden sm:flex bg-white/10 hover:bg-white/20 px-4 py-2 rounded-full font-bold text-[10px] uppercase tracking-widest items-center gap-2 border border-white/10 transition">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Get APK
+            </a>
+<a href="myapp" class="try-btn">
+    Try
+</a>
+
+<style>
+.try-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:8px 18px;
+    font-size:12px;
+    font-weight:700;
+    color:#fff;
+    text-decoration:none;
+    border-radius:14px;
+    background:linear-gradient(135deg,#CAA228,#FFD54F);
+    box-shadow:0 8px 20px rgba(202,162,40,.35);
+    transition:all .25s ease;
+    position:relative;
+    overflow:hidden;
+}
+
+.try-btn::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:-120%;
+    width:60%;
+    height:100%;
+    background:rgba(255,255,255,.35);
+    transform:skewX(-25deg);
+    transition:.6s;
+}
+
+.try-btn:hover::before{
+    left:140%;
+}
+
+.try-btn:hover{
+    transform:translateY(-2px) scale(1.08);
+    box-shadow:0 14px 35px rgba(202,162,40,.45);
+}
+
+.try-btn:active{
+    transform:scale(1.15);
+}
+</style>
+<a href="Fashion" class="premium-btn">
+    <span>Fashion</span>
+
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+        <path d="M5 12H19M19 12L13 6M19 12L13 18"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+    </svg>
+</a>
+
+<style>
+.premium-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+
+    padding:8px 18px;
+    border-radius:14px;
+
+    text-decoration:none;
+    color:#fff;
+    font-size:12px;
+    font-weight:700;
+
+    background:linear-gradient(135deg,#3c1a47,#5b2a6d,#7b38a0);
+
+    box-shadow:
+        0 8px 20px rgba(123,56,160,.35),
+        inset 0 1px 1px rgba(255,255,255,.18);
+
+    transition:all .25s ease;
+    position:relative;
+    overflow:hidden;
+}
+
+/* Shine Effect */
+.premium-btn::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:-120%;
+    width:60%;
+    height:100%;
+    background:rgba(255,255,255,.35);
+    transform:skewX(-25deg);
+    transition:.6s;
+}
+
+.premium-btn:hover::before{
+    left:140%;
+}
+
+.premium-btn:hover{
+    transform:translateY(-2px) scale(1.08);
+    box-shadow:
+        0 14px 35px rgba(123,56,160,.45),
+        0 0 25px rgba(123,56,160,.25);
+}
+
+.premium-btn:active{
+    transform:scale(1.15);
+}
+
+.premium-btn svg{
+    transition:transform .25s ease;
+}
+
+.premium-btn:hover svg{
+    transform:translateX(4px);
+}
+</style>
+            <button onclick="toggleMenu()" class="lg:hidden text-2xl">☰</button>
+        </div>
+    </nav>
+
+    <div id="mobile-nav" class="fixed inset-0 z-[110] glass flex flex-col p-10 lg:hidden">
+        <button onclick="toggleMenu()" class="self-end text-4xl mb-12">×</button>
+        <div class="flex flex-col gap-10 text-3xl font-extrabold tracking-tighter">
+            <a href="#hero" onclick="toggleMenu()">Home</a>
+            <a href="#tech" onclick="toggleMenu()">Capabilities</a>
+            <a href="#compare" onclick="toggleMenu()">Comparison</a>
+            <a href="#pricing" onclick="toggleMenu()">Pricing</a>
+        </div>
+    </div>
+
+    <section id="hero" class="relative pt-60 pb-10 px-6 text-center overflow-hidden">
+        <div class="blob -top-20 -left-20"></div>
+        <div class="blob bottom-0 right-0" style="background: rgba(34, 211, 238, 0.1);"></div>
+        
+        <div class="mx-auto mb-8 w-fit px-4 py-1 glass rounded-full text-[10px] font-bold tracking-widest text-indigo-400 uppercase border-indigo-500/30">
+            Engineered for the 1%
+        </div>
+
+        <div class="mb-12 overflow-hidden py-4">
+            <h1 id="heroText1" class="text-6xl md:text-[140px] font-black tracking-tighter leading-[0.8] select-none opacity-0">
+                LIMITLESS
+            </h1>
+            <h1 id="heroText2" class="text-6xl md:text-[140px] font-black tracking-tighter leading-[0.8] select-none grad-text opacity-0">
+                POWER.
+            </h1>
+        </div>
+    </section>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const percentCounter = document.getElementById('percentCounter');
+            const statusText = document.getElementById('statusText');
+            let currentPercent = 0;
+
+            // Fluid speed acceleration loop simulation
+            const progressInterval = setInterval(() => {
+                // Thoda non-linear random increments generate karne ke liye taaki calculation asli lage
+                let increment = Math.floor(Math.random() * 3) + 1; 
+                currentPercent += increment;
+
+                if (currentPercent >= 100) {
+                    currentPercent = 100;
+                    clearInterval(progressInterval);
+                    percentCounter.textContent = "100%";
+                    statusText.textContent = "LAUNCHING SUITE";
+                    
+                    // 100% hone par direct launch trigger
+                    setTimeout(launchMainApp, 300);
+                } else {
+                    percentCounter.textContent = currentPercent + "%";
+                    
+                    // Percentage ke mutabik status text change text simulation (optional clean interface look)
+                    if(currentPercent > 40 && currentPercent < 75) {
+                        statusText.textContent = "Loading Quantum Cores";
+                    } else if(currentPercent >= 75) {
+                        statusText.textContent = "Finalizing Core Interface";
+                    }
+                }
+            }, 45); // Smooth processing interval
+
+            function launchMainApp() {
+                const globalLoader = document.getElementById('welcomeLoader');
+                if(globalLoader) {
+                    globalLoader.classList.add('loaded'); // Loader upar slide karega
+                }
+
+                // Smoothly unfreeze core UI text animations layer wise
+                setTimeout(() => {
+                    const txt1 = document.getElementById('heroText1');
+                    const txt2 = document.getElementById('heroText2');
+                    
+                    if(txt1) txt1.classList.add('start-hero-anim');
+                    
+                    setTimeout(() => {
+                        if(txt2) txt2.classList.add('start-hero-anim');
+                    }, 250); 
+
+                }, 400);
+            }
+        });
+
+        function toggleMenu() {
+            document.getElementById('mobile-nav').classList.toggle('open');
+        }
+    </script>
+        <p class="max-w-2xl mx-auto text-lg md:text-2xl opacity-50 mb-12 leading-relaxed">
+            The first cloud OS designed for neural-sync execution. Deploy globally in 200ms with zero configuration overhead.
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center gap-6 mb-24">
+            <button class="bg-indigo-600 px-12 py-5 rounded-3xl font-black text-xl text-white hover:shadow-2xl hover:shadow-indigo-500/40 transition">Start Building</button>
+            <a href="be.apk" download class="glass px-12 py-5 rounded-3xl font-black text-xl border-white/10 hover:border-indigo-500 transition flex items-center justify-center gap-3">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="text-indigo-500"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Download APK
+            </a>
+            <button class="glass px-12 py-5 rounded-3xl font-black text-xl border-white/10 hover:border-indigo-500 transition">Read Docs</button>
+        </div>
+    </section>
+
+    <div class="py-16 glass border-y border-white/5 overflow-hidden">
+        <div class="flex animate-marquee whitespace-nowrap gap-24 items-center">
+            <span class="text-3xl font-black opacity-10">GOOGLE</span>
+            <span class="text-3xl font-black opacity-10">META</span>
+            <span class="text-3xl font-black opacity-10">AMAZON</span>
+            <span class="text-3xl font-black opacity-10">OPENAI</span>
+            <span class="text-3xl font-black opacity-10">APPLE</span>
+            <span class="text-3xl font-black opacity-10">TESLA</span>
+            <span class="text-3xl font-black opacity-10">NETFLIX</span>
+            <span class="text-3xl font-black opacity-10">GOOGLE</span>
+            <span class="text-3xl font-black opacity-10">META</span>
+            <span class="text-3xl font-black opacity-10">AMAZON</span>
+            <span class="text-3xl font-black opacity-10">OPENAI</span>
+            <span class="text-3xl font-black opacity-10">APPLE</span>
+            <span class="text-3xl font-black opacity-10">TESLA</span>
+            <span class="text-3xl font-black opacity-10">NETFLIX</span>
+        </div>
+    </div>
+
+    <section class="py-40 px-6 max-w-7xl mx-auto overflow-hidden">
+        <div class="grid lg:grid-cols-2 gap-20 items-center">
+            <div class="relative">
+                <div class="glass p-8 rounded-[40px] border-cyan-500/20 float-anim">
+                    <div class="flex justify-between items-end mb-8">
+                        <div class="h-32 w-4 bg-indigo-500/40 rounded-full"></div>
+                        <div class="h-48 w-4 bg-cyan-500/40 rounded-full"></div>
+                        <div class="h-24 w-4 bg-purple-500/40 rounded-full"></div>
+                        <div class="h-56 w-4 bg-indigo-500 rounded-full shadow-[0_0_20px_rgba(99,102,241,0.5)]"></div>
+                        <div class="h-40 w-4 bg-cyan-500/40 rounded-full"></div>
+                        <div class="h-32 w-4 bg-purple-500/40 rounded-full"></div>
+                    </div>
+                    <div class="text-xs font-bold tracking-[0.3em] opacity-40 uppercase">Real-time Load Balancing</div>
+                </div>
+                <div class="absolute -top-10 -right-10 glass p-6 rounded-3xl border-indigo-500/30 backdrop-blur-3xl">
+                    <div class="text-2xl font-black">99.8%</div>
+                    <div class="text-[8px] font-bold opacity-50 uppercase tracking-widest">Efficiency</div>
+                </div>
+            </div>
+            <div>
+                <h2 class="text-4xl md:text-7xl font-black mb-8 leading-none tracking-tighter">DATA <br><span class="text-indigo-500">VISUALIZED.</span></h2>
+                <p class="opacity-50 text-lg mb-10">Your infrastructure is no longer a black box. Monitor every packet, every sync, and every node with Veer's proprietary Neural-Dashboard.</p>
+                <ul class="space-y-4">
+                    <li class="flex items-center gap-4 font-bold text-sm opacity-80"><span class="w-2 h-2 bg-indigo-500 rounded-full"></span> Predictive Traffic Modeling</li>
+                    <li class="flex items-center gap-4 font-bold text-sm opacity-80"><span class="w-2 h-2 bg-cyan-400 rounded-full"></span> Packet-Loss Self Healing</li>
+                    <li class="flex items-center gap-4 font-bold text-sm opacity-80"><span class="w-2 h-2 bg-purple-500 rounded-full"></span> Quantum-Safe Encryption Logs</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+<section id="tech" class="py-40 px-6 max-w-7xl mx-auto">
+        <h2 class="text-4xl md:text-8xl font-black tracking-tighter mb-24 text-center">CORE <span class="text-indigo-500">ENGINE.</span></h2>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div class="glass p-10 rounded-[40px] hover:-translate-y-4 transition-transform duration-500">
+                <div class="text-5xl mb-8 text-indigo-500 font-black">01</div>
+                <h4 class="text-2xl font-black mb-4">Neural Routing</h4>
+                <p class="opacity-50 text-sm">Our AI predicts traffic spikes and moves your data to the edge before the user even arrives.</p>
+            </div>
+            <div class="glass p-10 rounded-[40px] border-indigo-500/40 bg-indigo-500/5 hover:-translate-y-4 transition-transform duration-500">
+                <div class="text-5xl mb-8 text-cyan-400 font-black">02</div>
+                <h4 class="text-2xl font-black mb-4">Atomic Sync</h4>
+                <p class="opacity-50 text-sm">Push code and see it live globally in under 200ms. No queues, no waiting, just pure speed.</p>
+            </div>
+            <div class="glass p-10 rounded-[40px] hover:-translate-y-4 transition-transform duration-500">
+                <div class="text-5xl mb-8 text-purple-500 font-black">03</div>
+                <h4 class="text-2xl font-black mb-4">Zero Trust</h4>
+                <p class="opacity-50 text-sm">Every packet is encrypted at the hardware level. Security isn't a feature; it's the foundation.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-40 px-6 bg-white/[0.02] border-y border-white/5">
+        <div class="max-w-7xl mx-auto text-center">
+            <h2 class="text-4xl md:text-6xl font-black mb-20 tracking-tighter">GLOBAL <span class="grad-text">DOMINANCE.</span></h2>
+            <div class="relative inline-block w-full max-w-5xl aspect-video glass rounded-[60px] p-10 overflow-hidden group">
+                <svg class="w-full h-full opacity-20" viewBox="0 0 800 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="200" cy="150" r="3" fill="#6366f1" class="animate-pulse" />
+                    <circle cx="400" cy="200" r="3" fill="#22d3ee" class="animate-pulse" />
+                    <circle cx="600" cy="100" r="3" fill="#a855f7" class="animate-pulse" />
+                    <path d="M200 150 Q400 50 600 100" stroke="white" stroke-dasharray="5 5" opacity="0.2" />
+                    <path d="M400 200 Q300 150 200 150" stroke="white" stroke-dasharray="5 5" opacity="0.2" />
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="text-center">
+                        <div class="text-8xl font-black mb-4">200+</div>
+                        <div class="text-xl font-bold opacity-40 tracking-[0.5em] uppercase">Edge Locations</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-40 px-6 max-w-7xl mx-auto bg-indigo-600/5 rounded-[60px] border border-white/5 mt-20">
+        <div class="grid md:grid-cols-2 gap-20 items-center">
+            <div>
+                <h2 class="text-4xl md:text-6xl font-black mb-8 leading-tight">BEATING THE <span class="text-cyan-400">LAWS OF PHYSICS.</span></h2>
+                <p class="opacity-60 mb-12 text-lg">We don't just host websites; we optimize the entire execution path from server to browser.</p>
+                <div class="space-y-8">
+                    <div>
+                        <div class="flex justify-between mb-2 font-bold text-xs uppercase tracking-widest">Veer Explorex Speed</div>
+                        <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                            <div class="w-[98%] h-full bg-gradient-to-r from-indigo-500 to-cyan-400"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-2 font-bold text-xs uppercase tracking-widest">Industry Standard</div>
+                        <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                            <div class="w-[45%] h-full bg-white/40"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="relative">
+                <div class="glass p-12 rounded-[50px] transform rotate-3 hover:rotate-0 transition-transform duration-700">
+                    <div class="text-7xl font-black mb-4 grad-text">99.99%</div>
+                    <p class="font-bold text-xl uppercase tracking-tighter opacity-40">Uptime Guaranteed</p>
+                </div>
+                <div class="absolute -bottom-10 -left-10 glass p-8 rounded-[40px] border-indigo-500/50 -rotate-6 hidden md:block">
+                    <div class="text-3xl font-black">2ms Latency</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-40 px-6 max-w-7xl mx-auto">
+        <div class="grid md:grid-cols-4 gap-1">
+            <div class="glass p-12 border-white/5">
+                <h5 class="text-[10px] font-black tracking-widest opacity-40 mb-6 uppercase">CPU Arch</h5>
+                <p class="text-2xl font-bold">ARM64 Neoverse</p>
+            </div>
+            <div class="glass p-12 border-white/5">
+                <h5 class="text-[10px] font-black tracking-widest opacity-40 mb-6 uppercase">Storage</h5>
+                <p class="text-2xl font-bold">NVMe Gen5</p>
+            </div>
+            <div class="glass p-12 border-white/5">
+                <h5 class="text-[10px] font-black tracking-widest opacity-40 mb-6 uppercase">Network</h5>
+                <p class="text-2xl font-bold">400Gbps Mesh</p>
+            </div>
+            <div class="glass p-12 border-white/5">
+                <h5 class="text-[10px] font-black tracking-widest opacity-40 mb-6 uppercase">Memory</h5>
+                <p class="text-2xl font-bold">LPDDR5x</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing" class="py-40 px-6 max-w-7xl mx-auto">
+        <h2 class="text-4xl md:text-8xl font-black tracking-tighter mb-24 text-center">QUANTUM <span class="text-purple-500">PLANS.</span></h2>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div class="glass p-10 rounded-[40px] border-white/5 flex flex-col justify-between">
+                <div>
+                    <h4 class="text-xl font-bold mb-2">NEBULA</h4>
+                    <div class="text-4xl font-black mb-6">$0<span class="text-sm opacity-40">/mo</span></div>
+                    <ul class="space-y-4 mb-8 opacity-60 text-sm">
+                        <li>• 5GB Neural Storage</li>
+                        <li>• Standard Latency</li>
+                        <li>• Public Community Support</li>
+                    </ul>
+                </div>
+                <button class="w-full py-4 glass rounded-2xl font-bold hover:bg-white/10 transition">Initialize Free</button>
+            </div>
+            <div class="glass p-10 rounded-[40px] border-indigo-500/50 bg-indigo-500/10 scale-105 relative z-10 flex flex-col justify-between">
+                <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-indigo-600 px-4 py-1 rounded-full text-[10px] font-black tracking-widest uppercase">Most Popular</div>
+                <div>
+                    <h4 class="text-xl font-bold mb-2">QUASAR</h4>
+                    <div class="text-4xl font-black mb-6">$49<span class="text-sm opacity-40">/mo</span></div>
+                    <ul class="space-y-4 mb-8 text-sm">
+                        <li>• Unlimited Edge Nodes</li>
+                        <li>• 2ms Global Latency</li>
+                        <li>• Priority Neural Sync</li>
+                        <li>• 24/7 AI Support</li>
+                    </ul>
+                </div>
+                <button class="w-full py-4 bg-indigo-600 rounded-2xl font-bold text-white shadow-xl shadow-indigo-500/20">Upgrade Now</button>
+            </div>
+            <div class="glass p-10 rounded-[40px] border-white/5 flex flex-col justify-between">
+                <div>
+                    <h4 class="text-xl font-bold mb-2">SUPERNOVA</h4>
+                    <div class="text-4xl font-black mb-6">$199<span class="text-sm opacity-40">/mo</span></div>
+                    <ul class="space-y-4 mb-8 opacity-60 text-sm">
+                        <li>• Dedicated Hardware</li>
+                        <li>• Zero-Trust Tunneling</li>
+                        <li>• Custom Neural Training</li>
+                    </ul>
+                </div>
+                <button class="w-full py-4 glass rounded-2xl font-bold hover:bg-white/10 transition">Contact Sales</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-40 px-6 max-w-4xl mx-auto">
+        <h2 class="text-4xl md:text-6xl font-black mb-20 text-center tracking-tighter">(F&Q)QUANTUM <span class="text-cyan-400">QUERIES.</span></h2>
+        <div class="space-y-4">
+            <details class="group glass rounded-3xl p-6 border-white/5 cursor-default">
+                <summary class="list-none flex justify-between items-center font-bold text-lg">
+                    How is Veer Explorex faster than Vercel?
+                    <span class="group-open:rotate-180 transition-transform">↓</span>
+                </summary>
+                <p class="pt-6 opacity-50 text-sm leading-relaxed">Unlike traditional CDNs, Veer uses Neural Sync to pre-cache data based on user behavioral patterns, reducing Time to First Byte (TTFB) to near-zero levels.</p>
+            </details>
+            <details class="group glass rounded-3xl p-6 border-white/5 cursor-default">
+                <summary class="list-none flex justify-between items-center font-bold text-lg">
+                    Is my data encrypted during Sync?
+                    <span class="group-open:rotate-180 transition-transform">↓</span>
+                </summary>
+                <p class="pt-6 opacity-50 text-sm leading-relaxed">Every packet is encrypted using AES-256-GCM at the hardware level before it leaves the source node, ensuring total Zero-Trust security.</p>
+            </details>
+        </div>
+    </section>
+
+    <div class="max-w-7xl mx-auto px-6 mb-20">
+        <div class="glass p-6 rounded-[30px] flex flex-wrap justify-around items-center gap-6 border-cyan-500/20">
+            <div class="flex items-center gap-3">
+                <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse-slow"></div>
+                <span class="text-[10px] font-bold tracking-widest uppercase opacity-60">System: Operational</span>
+            </div>
+            <div class="flex items-center gap-3 text-[10px] font-bold tracking-widest uppercase opacity-60">
+                <span>Network: <span id="ping-val" class="text-cyan-400">14ms</span></span>
+            </div>
+            <div class="flex items-center gap-3 text-[10px] font-bold tracking-widest uppercase opacity-60">
+                <span>Active Nodes: <span class="text-indigo-400">2,481</span></span>
+            </div>
+        </div>
+    </div>
+
+    <section id="compare" class="py-40 px-6 max-w-5xl mx-auto">
+        <h2 class="text-center text-4xl md:text-6xl font-black mb-20">VEER VS <span class="opacity-30">OTHERS.</span></h2>
+        <div class="glass rounded-[40px] overflow-hidden border-white/10">
+            <table class="w-full text-left">
+                <thead class="bg-white/5">
+                    <tr>
+                        <th class="p-8 font-black uppercase text-xs tracking-widest">Feature</th>
+                        <th class="p-8 font-black uppercase text-xs tracking-widest text-indigo-400">Veer Explorex</th>
+                        <th class="p-8 font-black uppercase text-xs tracking-widest opacity-30">The Rest</th>
+                    </tr>
+                </thead>
+                <tbody class="text-sm">
+                    <tr class="border-b border-white/5">
+                        <td class="p-8 opacity-60">Global Edge Nodes</td>
+                        <td class="p-8 font-bold">200+ Locations</td>
+                        <td class="p-8 opacity-30">Limited</td>
+                    </tr>
+                    <tr class="border-b border-white/5">
+                        <td class="p-8 opacity-60">Deployment Speed</td>
+                        <td class="p-8 font-bold">Instant (Atomic)</td>
+                        <td class="p-8 opacity-30">2-5 Minutes</td>
+                    </tr>
+                    <tr class="border-b border-white/5">
+                        <td class="p-8 opacity-60">AI Optimization</td>
+                        <td class="p-8 font-bold text-cyan-400">Built-in</td>
+                        <td class="p-8 opacity-30">No</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="py-40 px-6 text-center overflow-hidden">
+        <h2 class="text-3xl font-black mb-16 opacity-30 uppercase tracking-[0.5em]">Works With Your Stack</h2>
+        <div class="flex flex-wrap justify-center gap-8 max-w-4xl mx-auto">
+            <div class="px-8 py-4 glass rounded-2xl font-bold opacity-60 hover:opacity-100 transition">REACT</div>
+            <div class="px-8 py-4 glass rounded-2xl font-bold opacity-60 hover:opacity-100 transition text-indigo-400">NEXT.JS</div>
+            <div class="px-8 py-4 glass rounded-2xl font-bold opacity-60 hover:opacity-100 transition">VUE</div>
+            <div class="px-8 py-4 glass rounded-2xl font-bold opacity-60 hover:opacity-100 transition">DOCKER</div>
+            <div class="px-8 py-4 glass rounded-2xl font-bold opacity-60 hover:opacity-100 transition text-cyan-400">PYTHON</div>
+            <div class="px-8 py-4 glass rounded-2xl font-bold opacity-60 hover:opacity-100 transition">NODE.JS</div>
+            <div class="px-8 py-4 glass rounded-2xl font-bold opacity-60 hover:opacity-100 transition text-purple-400">GITHUB</div>
+        </div>
+    </section>
+
+    <section id="roadmap" class="py-40 px-6 max-w-4xl mx-auto">
+        <h2 class="text-5xl md:text-7xl font-black text-center mb-32 tracking-tighter">THE <span class="grad-text">FUTURE.</span></h2>
+        <div class="relative space-y-32">
+            <div class="absolute left-4 md:left-1/2 top-0 bottom-0 w-[2px] bg-white/5 md:-translate-x-1/2"></div>
+            <div class="relative flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 md:pr-16 text-left md:text-right mb-8 md:mb-0 pl-12 md:pl-0">
+                    <h4 class="text-3xl font-black mb-2">Q1: Neural Sync</h4>
+                    <p class="opacity-50">Introducing predictive caching across the entire global network.</p>
+                </div>
+                <div class="absolute left-2 md:left-1/2 w-4 h-4 bg-indigo-500 rounded-full md:-translate-x-1/2 shadow-[0_0_20px_rgba(99,102,241,0.8)]"></div>
+                <div class="md:w-1/2"></div>
+            </div>
+            <div class="relative flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2"></div>
+                <div class="absolute left-2 md:left-1/2 w-4 h-4 bg-cyan-400 rounded-full md:-translate-x-1/2"></div>
+                <div class="md:w-1/2 md:pl-16 pl-12">
+                    <h4 class="text-3xl font-black mb-2">Q2: Edge SQL</h4>
+                    <p class="opacity-50">Fully distributed databases with zero-latency read/writes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<button onclick="toggleContact()" class="fixed bottom-28 right-8 z-[150] w-14 h-14 bg-indigo-600 rounded-2xl shadow-2xl shadow-indigo-500/50 flex items-center justify-center hover:scale-110 active:scale-90 transition-all duration-300 group">
+    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+    </svg>
+</button>
+
+    <div id="contact-modal" class="fixed inset-0 z-[200] hidden items-center justify-center p-4 backdrop-blur-xl bg-black/40 transition-all duration-500 opacity-0">
+        <div id="modal-content" class="glass w-full max-w-lg rounded-[40px] p-10 border-white/20 shadow-[0_20px_80px_rgba(0,0,0,0.3)] transform scale-90">
+            <button onclick="toggleContact()" class="absolute top-6 right-8 text-3xl opacity-30 hover:opacity-100">×</button>
+            <h3 class="text-3xl font-black mb-8 grad-text">SEND MESSAGE</h3>
+            <form action="https://formspree.io/f/maqpknww" method="POST" class="space-y-5">
+                <input type="text" name="name" placeholder="Your Name" required class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 focus:outline-none focus:border-indigo-500 focus:bg-white/10 transition-all text-indigo-400">
+                <input type="email" name="email" placeholder="Email Address" required class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 focus:outline-none focus:border-indigo-500 focus:bg-white/10 transition-all text-indigo-400">
+                <textarea name="message" rows="4" placeholder="How can I help you?" required class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 focus:outline-none focus:border-indigo-500 focus:bg-white/10 transition-all resize-none text-indigo-400"></textarea>
+                <button type="submit" class="w-full bg-indigo-600 py-5 rounded-2xl font-black text-white hover:bg-indigo-500 shadow-xl shadow-indigo-600/20 transition-all flex items-center justify-center gap-3 group">
+                    SEND DATA
+                    <svg class="w-5 h-5 group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+<footer class="pt-40 pb-20 px-6 border-t border-white/5">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-4 gap-20 mb-24">
+            <div class="col-span-2">
+                <div class="text-4xl font-black italic grad-text mb-10">VEER EXPLOREX</div>
+                <p class="max-w-sm opacity-40 text-lg leading-relaxed">Building the digital infrastructure for the next billion users.</p>
+            </div>
+            <div>
+                <h5 class="font-black text-sm uppercase tracking-widest mb-10 text-indigo-400">Ecosystem</h5>
+                <ul class="space-y-6 opacity-40 font-bold text-sm">
+                    <li>Cloud Nodes</li>
+                    <li>Neural Engine</li>
+                </ul>
+            </div>
+            <div>
+                <h5 class="font-black text-sm uppercase tracking-widest mb-10 text-indigo-400">Support</h5>
+                <ul class="space-y-6 opacity-40 font-bold text-sm">
+                    <li>Docs</li>
+                    <li>Status</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Links are now mapped to separate independent documents -->
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-center gap-x-8 gap-y-3 mb-10 text-xs font-bold uppercase tracking-wider">
+            <a href="privacy" class="opacity-40 hover:opacity-100 text-indigo-300 transition-opacity duration-300">Privacy Policy</a>
+            <a href="terms" class="opacity-40 hover:opacity-100 text-indigo-300 transition-opacity duration-300">Terms & Conditions</a>
+            <a href="cookies" class="opacity-40 hover:opacity-100 text-indigo-300 transition-opacity duration-300">Cookie Policy</a>
+            <a href="instructions" class="opacity-40 hover:opacity-100 text-indigo-300 transition-opacity duration-300">User Instructions</a>
+        </div>
+
+        <div class="text-center opacity-20 text-[10px] tracking-[1.5em] font-black uppercase">© 2026 Veer Explorex</div>
+    </footer>
+
+    <script>
+        function toggleMenu() {
+            const nav = document.getElementById('mobile-nav');
+            nav.classList.toggle('open');
+            document.body.style.overflow = nav.classList.contains('open') ? 'hidden' : 'auto';
+        }
+
+        // TOGGLE CONTACT POPUP FUNCTION
+        function toggleContact() {
+            const modal = document.getElementById('contact-modal');
+            const content = document.getElementById('modal-content');
+            
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.add('flex', 'opacity-100');
+                    content.style.transform = 'scale(1)';
+                }, 10);
+                document.body.style.overflow = 'hidden';
+            } else {
+                modal.classList.remove('opacity-100');
+                content.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }, 500);
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // Random ping generator for "Live Status" feel
+        setInterval(() => {
+            const ping = Math.floor(Math.random() * (18 - 2 + 1) + 2);
+            const pingEl = document.getElementById('ping-val');
+            if(pingEl) pingEl.innerText = ping + 'ms';
+        }, 3000);
+
+        // [ADDITION] PWA INSTALL LOGIC
+        let deferredPrompt;
+        const installBtn = document.getElementById('pwaInstallBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.style.display = 'block'; // Show button when ready
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    installBtn.style.display = 'none';
+                }
+                deferredPrompt = null;
+            }
+        });
+
+        // Register the real external service worker (required for web push).
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(err => {
+                console.error('Service worker registration failed:', err);
+            });
+        }
+    </script>
+<div id="cookie-portal" class="fixed bottom-6 left-6 z-[250] hidden max-w-sm w-[calc(100%-48px)] sm:w-80 p-6 rounded-3xl border border-white/10 bg-black/40 backdrop-blur-xl text-white shadow-[0_20px_50px_rgba(0,0,0,0.5)] transition-all duration-500 opacity-0 translate-y-4 overflow-hidden html-light:bg-white/60 html-light:text-[#0f172a] html-light:border-black/10 html-light:backdrop-blur-xl">
+    
+    <button onclick="acceptSystemCookies()" class="absolute top-4 right-4 z-20 opacity-60 hover:opacity-100 transition-opacity">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+
+    <div class="absolute inset-0 pointer-events-none opacity-40 mix-blend-screen overflow-hidden">
+        <div class="absolute -top-12 -left-12 w-36 h-36 bg-indigo-500 rounded-full filter blur-[25px] animate-[liquid-one_8s_infinite_alternate]"></div>
+        <div class="absolute -bottom-12 -right-12 w-36 h-36 bg-cyan-400 rounded-full filter blur-[25px] animate-[liquid-two_10s_infinite_alternate]"></div>
+    </div>
+
+    <div class="relative z-10">
+        <div class="flex justify-center mb-4">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-cyan-400 animate-[bounce_3s_infinite]">
+                <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm1 4c.552 0 1 .448 1 1s-.448 1-1 1-1-.448-1-1 .448-1 1-1zm-4 3c.552 0 1 .448 1 1s-.448 1-1 1-1-.448-1-1 .448-1 1-1zm1 6c-.552 0-1-.448-1-1s.448-1 1-1 1 .448 1 1-.448 1-1 1zm4 2c-.552 0-1-.448-1-1s.448-1 1-1 1 .448 1 1-.448 1-1 1zm3-5c-.552 0-1-.448-1-1s.448-1 1-1 1 .448 1 1-.448 1-1 1z" fill="currentColor"/>
+            </svg>
+        </div>
+
+        <p class="text-center text-xs md:text-sm font-medium leading-relaxed opacity-80 mb-5 tracking-wide">
+            We use cookies for essential website functions and to optimize your neural infrastructure experience.
+        </p>
+
+        <div class="flex items-center justify-between gap-4 pt-3 border-t border-white/10 html-light:border-black/10">
+            <a href="privacy" class="text-xs font-bold uppercase tracking-wider text-black-400 hover:text-white-300 transition-colors">Privacy Policy</a>
+            <button onclick="acceptSystemCookies()" class="bg-[#06b6d4] text-white font-bold text-xs uppercase tracking-widest px-5 py-2.5 rounded-xl hover:bg-[#0891b2] active:scale-95 transition-all shadow-lg shadow-cyan-500/20 cursor-default">Got It</button>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes liquid-one {
+    0% { transform: translate(0px, 0px) scale(1); }
+    100% { transform: translate(40px, 30px) scale(1.4); }
+}
+@keyframes liquid-two {
+    0% { transform: translate(0px, 0px) scale(1.3); }
+    100% { transform: translate(-30px, -40px) scale(0.9); }
+}
+</style>
+
 <script>
-(function(){
-var T=THREE,cv=document.getElementById("c"),vid=document.getElementById("cam"),ov=document.getElementById("ov"),msg=document.getElementById("msg");
-var $=function(i){return document.getElementById(i)};
-var R=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});R.setClearColor(0,0);
-var S=new T.Scene(),C=new T.PerspectiveCamera(70,1,.01,100);C.rotation.order="YXZ";S.add(C);
-function resize(){R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
-addEventListener("resize",resize);resize();
-S.add(new T.HemisphereLight(0xffffff,0x556677,.9));
-var sun=new T.DirectionalLight(0xffffff,1.1);sun.position.set(2,4,2);S.add(sun);
-var back=new T.DirectionalLight(0x88aaff,.5);back.position.set(-3,1,-2);S.add(back);
+    window.addEventListener('DOMContentLoaded', () => {
+        const cookieBox = document.getElementById('cookie-portal');
+        if (cookieBox) {
+            setTimeout(() => {
+                cookieBox.classList.remove('hidden');
+                setTimeout(() => {
+                    cookieBox.classList.remove('opacity-0', 'translate-y-4');
+                    cookieBox.classList.add('opacity-100', 'translate-y-0');
+                }, 50);
+            }, 5000); 
+        }
+    });
 
-/* ---------- viewmodel: 3D hand + pistol ---------- */
-var VM=new T.Group(),gunG=new T.Group(),slide=new T.Group();VM.add(gunG);gunG.add(slide);C.add(VM);
-var dark=new T.MeshPhongMaterial({color:0x1d2228,specular:0x99aabb,shininess:90});
-var steel=new T.MeshPhongMaterial({color:0x3a444f,specular:0xbbccdd,shininess:120});
-var skin=new T.MeshStandardMaterial({color:0xd9a07a,roughness:.65,metalness:0});
-var cloth=new T.MeshStandardMaterial({color:0x2b3a2f,roughness:.9});
-var orange=new T.MeshPhongMaterial({color:0xff5a36,emissive:0x551500});
-function box(w,h,d,x,y,z,m,p){var b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);(p||gunG).add(b);return b}
-box(.05,.05,.34,0,0,-.12,dark,slide);box(.052,.006,.3,0,.026,-.12,orange,slide);
-var bar=new T.Mesh(new T.CylinderGeometry(.013,.013,.1,16),steel);bar.rotation.x=Math.PI/2;bar.position.set(0,0,-.34);slide.add(bar);
-box(.01,.02,.012,0,.035,-.27,steel,slide);box(.03,.016,.012,0,.033,.03,steel,slide);
-box(.042,.035,.3,0,-.04,-.1,steel);
-var grip=box(.042,.13,.07,0,-.11,.065,dark);grip.rotation.x=.18;
-box(.03,.03,.012,0,-.07,-.05,dark).rotation.x=0;box(.008,.025,.07,0,-.063,-.02,dark);
-var trig=box(.008,.03,.01,0,-.078,.0,steel);
-function limb(a,b,r,m,g){var v=new T.Vector3().subVectors(b,a),L=v.length();var c=new T.Mesh(new T.CylinderGeometry(r,r*.92,L,12),m);c.position.copy(a).add(b).multiplyScalar(.5);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());g.add(c);var j=new T.Mesh(new T.SphereGeometry(r,12,10),m);j.position.copy(b);g.add(j)}
-function chain(pts,r,m){for(var i=0;i<pts.length-1;i++)limb(new T.Vector3().fromArray(pts[i]),new T.Vector3().fromArray(pts[i+1]),r,m,gunG)}
-var palm=new T.Mesh(new T.SphereGeometry(1,16,12),skin);palm.scale.set(.038,.068,.045);palm.position.set(.04,-.115,.1);gunG.add(palm);
-chain([[.03,-.075,.1],[-.03,-.078,.085],[-.047,-.078,.03],[-.04,-.078,-.01]],.0125,skin);
-[[-.105,.0145],[-.135,.0145],[-.163,.013]].forEach(function(f){var y=f[0];chain([[.035,y,.105],[-.035,y,.1],[-.052,y,.05],[-.04,y,-.005],[.0,y,-.012]],f[1],skin)});
-chain([[.05,-.09,.115],[.052,-.085,.05],[.047,-.08,-.01],[.043,-.076,-.05]],.0135,skin);
-var nail=new T.Mesh(new T.SphereGeometry(.008,8,6),new T.MeshStandardMaterial({color:0xf0cdb8,roughness:.4}));nail.scale.set(1,.5,1.3);nail.position.set(.043,-.07,-.055);gunG.add(nail);
-limb(new T.Vector3(.05,-.15,.12),new T.Vector3(.09,-.34,.5),.04,skin,gunG);
-var sleeve=new T.Mesh(new T.CylinderGeometry(.052,.058,.3,14),cloth);var sa=new T.Vector3(.075,-.26,.34),sb=new T.Vector3(.12,-.5,.8);
-sleeve.position.copy(sa).add(sb).multiplyScalar(.5);sleeve.scale.y=1.6;sleeve.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3().subVectors(sb,sa).normalize());gunG.add(sleeve);
-VM.position.set(.17,-.14,-.42);VM.rotation.set(.05,.05,0);
-var mz=new T.Object3D();mz.position.set(0,0,-.4);gunG.add(mz);
-var mLight=new T.PointLight(0xffaa44,0,3);mz.add(mLight);
-var flashM=new T.Mesh(new T.PlaneGeometry(.16,.16),new T.MeshBasicMaterial({color:0xffcf70,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));flashM.position.z=-.05;mz.add(flashM);flashM.visible=false;
+    // Ye function ab 'Got It' aur 'X' dono ke liye kaam karega
+    function acceptSystemCookies() {
+        const cookieBox = document.getElementById('cookie-portal');
+        if (cookieBox) {
+            cookieBox.classList.remove('opacity-100', 'translate-y-0');
+            cookieBox.classList.add('opacity-0', 'translate-y-4');
+            setTimeout(() => {
+                cookieBox.classList.add('hidden');
+            }, 500);
+        }
+    }
+</script>
 
-/* ---------- drones ---------- */
-var hitMat=new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
-var bodyG=new T.SphereGeometry(.22,20,14),rotG=new T.CylinderGeometry(.16,.16,.01,20),eyeG=new T.SphereGeometry(.07,12,10),armG=new T.BoxGeometry(.5,.02,.03);
-var bodyM=new T.MeshPhongMaterial({color:0x2a3340,specular:0x8899aa,shininess:70}),rotM=new T.MeshBasicMaterial({color:0x9fb4c8,transparent:true,opacity:.35});
-var eyeM=new T.MeshBasicMaterial({color:0xff2d2d});
-function mkDrone(){var g=new T.Group(),b=new T.Mesh(bodyG,bodyM);b.scale.y=.55;g.add(b);
-var e=new T.Mesh(eyeG,eyeM);e.position.z=-.17;g.add(e);
-var a1=new T.Mesh(armG,steel),a2=a1.clone();a2.rotation.y=Math.PI/2;g.add(a1,a2);
-g.userData.rot=[];[[.22,.22],[-.22,.22],[.22,-.22],[-.22,-.22]].forEach(function(p){var r=new T.Mesh(rotG,rotM);r.position.set(p[0],.05,p[1]);g.add(r);g.userData.rot.push(r)});
-var h=new T.Mesh(new T.SphereGeometry(.33,8,6),hitMat);g.add(h);g.userData.hit=h;return g}
+<div id="macos-dock">
+    <a href="https://wa.me/9973997087?text=" class="app-icon"><img src="whatsapp.jpg" alt="WhatsApp explorer"></a>
+    <a href="https://www.instagram.com/yadav._.veer" target="_blank" class="app-icon"><img src="instagram.jpg" alt="Instagram explorer"></a>
+    <a href="https://www.youtube.com/@dangereditz19" target="_blank" class="app-icon"><img src="youtube.jpg" alt="YouTube explorer"></a>
+    <a href="https://mail.google.com/mail/u/0/?tab=rm&ogbl#inbox?compose=CllgCHrfSnNvFCbjdRqGtzchSRtQTFbpwZBzbNPTHXRrWrPsMrSsnvlbVjsBxlqcLXpGKvqPPGq" target="_blank" class="app-icon"><img src="gmail.jpg" alt="Gmail explorer"></a>
+    
+    <a onclick="openAppPhoto(this)" id="photo-icon" class="app-icon" style="cursor: default;">
+        <img src="myphoto.jpg" alt="Veer Explorex Images">
+    </a>
+</div>
 
-/* ---------- game state ---------- */
-var running=false,hasCam=false,gyro=false,yaw=0,pitch=0,yaw0=null,dY=0,dP=0;
-var en=[],fx=[],score=0,hp=100,ammo=12,reloading=0,kick=0,flash=0,hurt=0,spawnT=0,clock=0,last=0,hitT=0,AC=null,ray=new T.Raycaster();
-function snd(f,d,type,v){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=type||"square";o.frequency.setValueAtTime(f,AC.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(30,f/4),AC.currentTime+d);g.gain.setValueAtTime(v||.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
-function wrap(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a}
-function spawn(){var g=mkDrone(),az=C.rotation.y+(Math.random()*2-1)*Math.PI;g.userData.az=az;g.userData.el=Math.random()*.5-.2;g.userData.d=12;g.userData.sp=1.4+Math.min(3,score/60)+Math.random();g.userData.hp=2;g.userData.ph=Math.random()*6;g.userData.hf=0;S.add(g);en.push(g)}
-function place(g){var u=g.userData,c=Math.cos(u.el);g.position.set(-Math.sin(u.az)*c*u.d,Math.sin(u.el)*u.d+Math.sin(clock*3+u.ph)*.08,-Math.cos(u.az)*c*u.d);g.lookAt(0,0,0)}
-function burst(p,col,n){for(var i=0;i<n;i++){var m=new T.Mesh(new T.BoxGeometry(.03,.03,.03),new T.MeshBasicMaterial({color:i%2?col:0xffb347}));m.position.copy(p);var v=new T.Vector3(Math.random()-.5,Math.random()-.3,Math.random()-.5).multiplyScalar(4);S.add(m);fx.push({m:m,v:v,l:.6})}}
-function fire(){if(!running||reloading>0)return;if(ammo<=0){reload();return}
-ammo--;kick=1;flash=.06;snd(180,.12,"sawtooth",.2);if(navigator.vibrate)navigator.vibrate(15);$("am").textContent=ammo;
-ray.setFromCamera(new T.Vector2(0,0),C);
-var hits=ray.intersectObjects(en.map(function(g){return g.userData.hit}),false),end,o=new T.Vector3();mz.getWorldPosition(o);
-if(hits.length){var h=hits[0],g=h.object.parent,crit=h.point.distanceTo(g.position)<.14;end=h.point.clone();
-g.userData.hp-=crit?2:1;g.userData.hf=.12;hitT=.2;$("x").classList.add("hit");snd(600,.08,"triangle",.2);burst(h.point,0x9fb4c8,6);
-if(g.userData.hp<=0){score+=crit?25:10;burst(g.position,0xff5a36,26);S.remove(g);en.splice(en.indexOf(g),1);snd(90,.3,"sawtooth",.25);$("sc").textContent=score}}
-else{end=ray.ray.at(30,new T.Vector3())}
-var geo=new T.BufferGeometry().setFromPoints([o,end]),ln=new T.Line(geo,new T.LineBasicMaterial({color:0xffe08a,transparent:true}));S.add(ln);fx.push({m:ln,v:null,l:.08})}
-function reload(){if(reloading>0||ammo===12)return;reloading=1.2;snd(300,.2,"triangle",.1)}
-function over(){running=false;$("x").style.display="none";ov.style.display="flex";ov.querySelector("h1").textContent="Game over";ov.querySelector("p").textContent="You scored "+score+". Drones got through. Ready for another round?";$("go").textContent="Play again"}
-function loop(ts){var dt=Math.min(.05,(ts-last)/1000||0);last=ts;clock+=dt;
-var yy=yaw+dY,pp=pitch+dP;C.rotation.set(pp,yy,0);
-var al=false,ar=false;
-en.forEach(function(g){var u=g.userData;if(running)u.d-=u.sp*dt;if(u.hf>0){u.hf-=dt;bodyM.emissive&&0}place(g);u.rot.forEach(function(r){r.rotation.y+=dt*40});
-var df=wrap(u.az-yy);if(Math.abs(df)>.7){if(df>0)al=true;else ar=true}});
-/* gyro/drag: camera yaw positive = turn left, so enemy on left has df>0 */
-$("al").style.display=al&&running?"block":"none";$("ar").style.display=ar&&running?"block":"none";
-if(running){spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.7,2.2-score/120)}
-for(var i=en.length-1;i>=0;i--){if(en[i].userData.d<=.7){S.remove(en[i]);en.splice(i,1);hp-=12;hurt=.4;snd(70,.3,"sawtooth",.25);if(navigator.vibrate)navigator.vibrate(120)}}
-$("hpf").style.width=Math.max(0,hp)+"%";$("hpf").style.background=hp>40?"#3ddc97":"#ff5a36";if(hp<=0)over();
-if(reloading>0){reloading-=dt;if(reloading<=0){ammo=12;$("am").textContent=ammo}}}
-for(var j=fx.length-1;j>=0;j--){var f=fx[j];f.l-=dt;if(f.v){f.m.position.addScaledVector(f.v,dt);f.v.y-=6*dt}else f.m.material.opacity=Math.max(0,f.l*12);if(f.l<=0){S.remove(f.m);fx.splice(j,1)}}
-kick=Math.max(0,kick-dt*7);flash=Math.max(0,flash-dt);
-var rl=reloading>0?Math.sin(Math.min(1,reloading/1.2)*Math.PI):0;
-VM.position.set(.17+Math.sin(clock*1.6)*.002,-.14-rl*.18+Math.sin(clock*2)*.002,-.42+kick*.05);
-VM.rotation.set(.05+kick*.13+rl*.5,.05,rl*.2);slide.position.z=kick*.05;trig.position.z=kick*.008;
-flashM.visible=flash>0;mLight.intensity=flash>0?3:0;flashM.rotation.z=Math.random()*6;
-if(hitT>0){hitT-=dt;if(hitT<=0)$("x").classList.remove("hit")}
-$("hurt").style.opacity=Math.max(0,hurt);hurt=Math.max(0,hurt-dt);
-R.render(S,C);requestAnimationFrame(loop)}
-function onOri(e){if(e.alpha==null)return;var a=e.alpha*Math.PI/180;if(yaw0===null)yaw0=a;gyro=true;yaw=a-yaw0;pitch=Math.max(-.9,Math.min(.9,((e.beta||90)-90)*Math.PI/180))}
-var dragging=false,px=0,py=0;
-cv.addEventListener("pointerdown",function(e){dragging=true;px=e.clientX;py=e.clientY});
-addEventListener("pointermove",function(e){if(!dragging)return;var k=1.2/innerHeight;dY+=(e.clientX-px)*k;dP=Math.max(-.9,Math.min(.9,dP+(e.clientY-py)*k));px=e.clientX;py=e.clientY});
-addEventListener("pointerup",function(){dragging=false});
-$("fire").addEventListener("pointerdown",function(e){e.stopPropagation();fire()});
-$("rel").addEventListener("pointerdown",function(e){e.stopPropagation();reload()});
-addEventListener("keydown",function(e){if(e.code==="Space")fire();if(e.code==="KeyR")reload()});
-async function start(){
-try{if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){var r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")throw 0}
-addEventListener("deviceorientation",onOri)}catch(e){}
-if(!hasCam){try{var s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});vid.srcObject=s;await vid.play();hasCam=true}catch(e){hasCam=false}}
-vid.style.display=hasCam?"block":"none";
-en.forEach(function(g){S.remove(g)});en=[];score=0;hp=100;ammo=12;spawnT=.5;yaw0=null;
-$("sc").textContent=0;$("am").textContent=12;ov.style.display="none";$("x").style.display="block";running=true;
-if(!hasCam||!gyro)msg.textContent="No camera or motion sensor found, so drag the screen to look around."}
-$("go").addEventListener("click",start);
-requestAnimationFrame(loop);
+<div id="photo-modal" class="fixed inset-0 z-[2000] hidden flex items-center justify-center bg-black/80 backdrop-blur-md opacity-0 transition-opacity duration-300" onclick="closeAppPhoto()">
+    <img src="myphoto.jpg" id="modal-image" style="width: 350px; height: 350px; object-fit: cover; border-radius: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: all 0.5s cubic-bezier(0.2,0.8,0.2,1);">
+</div>
+<style>
+    /* Tumhara purana Styling same hai */
+    #macos-dock {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translate(-50%, 150px);
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(20px) saturate(250%); -webkit-backdrop-filter: blur(20px) saturate(250%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 12px;
+        border-radius: 24px;
+        border-color: #F8FAFC;
+        display: flex;
+        gap: 15px;
+        transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        z-index: 1000;
+    }
+    #macos-dock.show { transform: translate(-50%, 0); }
+    .app-icon { width: 50px; height: 50px; border-radius: 12px; overflow: hidden; transition: transform 0.3s ease; cursor: default; }
+    .app-icon:hover { transform: scale(1.2); }
+    .app-icon img { width: 100%; height: 100%; object-fit: cover; }
+</style>
+
+<script>
+    window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+            const dock = document.getElementById('macos-dock');
+            if(dock) dock.classList.add('show');
+        }, 12000); 
+    });
+
+    // Naya Animation Logic
+    function openAppPhoto(element) {
+        const modal = document.getElementById('photo-modal');
+        const img = document.getElementById('modal-image');
+        const iconRect = element.getBoundingClientRect();
+
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+
+        // Icon ki jagah se shuru karo
+        img.style.position = 'fixed';
+        img.style.width = iconRect.width + 'px';
+        img.style.height = iconRect.height + 'px';
+        img.style.top = iconRect.top + 'px';
+        img.style.left = iconRect.left + 'px';
+        img.style.borderRadius = '12px';
+
+setTimeout(() => {
+            modal.classList.add('opacity-100');
+            // Image square aur rounded
+            img.style.width = '350px'; 
+            img.style.height = '350px';
+            img.style.objectFit = 'cover'; // Image ko square mein crop karega
+            img.style.top = '50%';
+            img.style.left = '50%';
+            img.style.transform = 'translate(-50%, -50%)';
+            img.style.borderRadius = '40px'; // Rounded corners
+        }, 50);
+    }
+
+    function closeAppPhoto() {
+        const modal = document.getElementById('photo-modal');
+        const img = document.getElementById('modal-image');
+        const icon = document.getElementById('photo-icon').getBoundingClientRect();
+
+        modal.classList.remove('opacity-100');
+        img.style.width = icon.width + 'px';
+        img.style.height = icon.height + 'px';
+        img.style.top = icon.top + 'px';
+        img.style.left = icon.left + 'px';
+        img.style.borderRadius = '12px';
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }, 500);
+    }
+</script>
+<script>
+const themeBtn = document.querySelector('[onclick*="classList.toggle"]');
+const logo = document.getElementById('siteLogo');
+
+function updateLogo() {
+    if (document.documentElement.classList.contains('light')) {
+        logo.src = 'logo.png';
+    } else {
+        logo.src = 'darklogo.png';
+    }
+}
+
+updateLogo();
+
+themeBtn.addEventListener('click', () => {
+    setTimeout(updateLogo, 10);
+});
+</script>
+<script src="https://unpkg.com/lenis@1.1.16/dist/lenis.min.js"></script>
+
+<script>
+const lenis = new Lenis({
+    duration: 2.5,
+    smoothWheel: true,
+    wheelMultiplier: 0.8,
+    touchMultiplier: 1.8
+});
+
+function raf(time) {
+    lenis.raf(time);
+    requestAnimationFrame(raf);
+}
+
+requestAnimationFrame(raf);
+</script>
+<style>
+/* Hide default scrollbar */
+html, body{
+    scrollbar-width:none;
+}
+body::-webkit-scrollbar{
+    display:none;
+}
+
+/* Container */
+.vx-scrollbar{
+    position:fixed;
+    right:10px;
+    top:20px;
+    bottom:20px;
+    height:auto;
+    z-index:999999;
+}
+
+/* Glass base rail (invisible but needed for feel) */
+.vx-rail{
+    position:absolute;
+    right:50%;
+    transform:translateX(50%);
+    width:6px;
+    height:100%;
+    border-radius:999px;
+}
+
+/* Liquid thumb */
+.vx-thumb{
+    position:absolute;
+    right:50%;
+    transform:translateX(50%);
+
+    width:14px;
+    height:70px;
+
+    border-radius:999px;
+
+    background: rgba(167,139,250,.6);
+    backdrop-filter:blur(18px) saturate(180%);
+    -webkit-backdrop-filter:blur(18px) saturate(180%);
+
+    border:1px solid rgba(255,255,255,.35);
+
+    box-shadow:
+        0 10px 25px rgba(99,102,241,.25),
+        inset 0 1px 1px rgba(255,255,255,.6);
+
+    top:0;
+
+    transition:
+        top .12s linear,
+        transform .35s cubic-bezier(.22,1,.36,1),
+        width .35s ease,
+        height .35s ease,
+        background .35s ease,
+        backdrop-filter .35s ease,
+        box-shadow .35s ease;
+}
+
+/* CLICK / ACTIVE (iOS toggle style zoom + glass) */
+.vx-thumb.active{
+    width:22px;
+    height:72px;
+
+    background:rgba(255,255,255,.15);
+    backdrop-filter:blur(35px) saturate(220%);
+    -webkit-backdrop-filter:blur(35px) saturate(220%);
+
+    border:1px solid rgba(255,255,255,.5);
+
+    box-shadow:
+        0 20px 50px rgba(99,102,241,.35),
+        0 0 25px rgba(255,255,255,.2),
+        inset 0 2px 2px rgba(255,255,255,.7);
+
+    transform:translateX(50%) scale(1.08);
+}
+</style>
+
+<div class="vx-scrollbar">
+    <div class="vx-rail"></div>
+    <div class="vx-thumb"></div>
+</div>
+
+<script>
+const thumb = document.querySelector('.vx-thumb');
+
+let dragging = false;
+let startY = 0;
+let startTop = 0;
+
+/* Update position */
+function update(){
+    const scrollMax = document.documentElement.scrollHeight - window.innerHeight;
+    const maxMove = window.innerHeight - thumb.offsetHeight;
+
+    const ratio = window.scrollY / scrollMax;
+    thumb.style.top = (ratio * maxMove) + "px";
+}
+
+/* Scroll sync */
+window.addEventListener("scroll", update);
+
+/* CLICK = zoom glass effect */
+thumb.addEventListener("mousedown", (e)=>{
+    dragging = true;
+    thumb.classList.add("active");
+
+    startY = e.clientY;
+    startTop = parseFloat(thumb.style.top) || 0;
+
+    document.body.style.userSelect = "none";
+});
+
+/* MOVE */
+window.addEventListener("mousemove", (e)=>{
+    if(!dragging) return;
+
+    const maxMove = window.innerHeight - thumb.offsetHeight;
+
+    let top = startTop + (e.clientY - startY);
+    top = Math.max(0, Math.min(top, maxMove));
+
+    thumb.style.top = top + "px";
+
+    const ratio = top / maxMove;
+
+    window.scrollTo({
+        top: ratio * (document.documentElement.scrollHeight - window.innerHeight),
+        behavior: "auto"
+    });
+});
+
+/* RELEASE */
+window.addEventListener("mouseup", ()=>{
+    dragging = false;
+    thumb.classList.remove("active");
+    document.body.style.userSelect = "";
+});
+
+/* TOUCH */
+thumb.addEventListener("touchstart", (e)=>{
+    dragging = true;
+    thumb.classList.add("active");
+
+    startY = e.touches[0].clientY;
+    startTop = parseFloat(thumb.style.top) || 0;
+},{passive:true});
+
+window.addEventListener("touchmove", (e)=>{
+    if(!dragging) return;
+
+    const maxMove = window.innerHeight - thumb.offsetHeight;
+
+    let top = startTop + (e.touches[0].clientY - startY);
+    top = Math.max(0, Math.min(top, maxMove));
+
+    thumb.style.top = top + "px";
+
+    const ratio = top / maxMove;
+
+    window.scrollTo({
+        top: ratio * (document.documentElement.scrollHeight - window.innerHeight),
+        behavior: "auto"
+    });
+},{passive:true});
+
+window.addEventListener("touchend", ()=>{
+    dragging = false;
+    thumb.classList.remove("active");
+});
+
+/* init */
+update();
+</script>
+<script>
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+
+    link.addEventListener('click', function(e){
+
+        e.preventDefault();
+
+        const target = this.getAttribute('href');
+
+        lenis.scrollTo(target,{
+            duration:2
+        });
+
+    });
+
+});
+</script>
+
+<!-- VEER EXPLOREX NOTIFICATIONS: additive component -->
+<button id="vx-notification-trigger" type="button" aria-label="Open notifications">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+  <span>Notifications</span><span id="vx-notification-count">0</span>
+</button>
+<section id="vx-notification-panel" aria-label="Notifications">
+  <div class="vx-n-head"><strong style="font-size:14px">Notifications</strong><button id="vx-notification-close" type="button" aria-label="Close" style="font-size:22px;opacity:.6">×</button></div>
+  <div id="vx-notification-list"><div class="vx-n-empty">No notifications yet</div></div>
+  <div class="vx-n-actions">
+    <button id="vx-enable-push" class="vx-n-btn" type="button">Enable push notifications</button>
+    <button id="vx-refresh-notifications" class="vx-n-btn secondary" type="button">Refresh</button>
+  </div>
+</section>
+<div id="vx-notification-toast" role="status"></div>
+<script>
+(() => {
+  const trigger=document.getElementById('vx-notification-trigger');
+  const panel=document.getElementById('vx-notification-panel');
+  const list=document.getElementById('vx-notification-list');
+  const count=document.getElementById('vx-notification-count');
+  const toast=document.getElementById('vx-notification-toast');
+  const enable=document.getElementById('vx-enable-push');
+  const VAPID_PUBLIC_KEY='BMFbYYOKLJpLIT0jhl4ECLEvGkAPSczPKUTPckuen-Ws_OyTU5WW6SkcdbSw2FgEhEazg_E1HiBSONy1RYfhYvU';
+
+  function showToast(message){
+    toast.textContent=message; toast.classList.add('show');
+    clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>toast.classList.remove('show'),4200);
+  }
+  function safeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function render(items){
+    count.textContent=String(items.length); count.style.display=items.length?'inline-flex':'none';
+    if(!items.length){list.innerHTML='<div class="vx-n-empty">No notifications yet</div>';return;}
+    list.innerHTML=items.map(n=>`<article class="vx-n-item"><div class="vx-n-title">${safeText(n.title||'VEER EXPLOREX')}</div><div class="vx-n-body">${safeText(n.body||'')}</div><div class="vx-n-body" style="margin-top:7px;font-size:10px">${n.createdAt?new Date(n.createdAt).toLocaleString():''}</div></article>`).join('');
+  }
+  async function loadNotifications(){
+    try{
+      const r=await fetch('/api/notifications',{cache:'no-store'});
+      if(!r.ok) throw new Error('Could not load notifications');
+      const data=await r.json(); render(Array.isArray(data.notifications)?data.notifications:[]);
+    }catch(e){list.innerHTML='<div class="vx-n-empty">Notifications will appear here when the server is connected.</div>';}
+  }
+  trigger.addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open'))loadNotifications();});
+  document.getElementById('vx-notification-close').addEventListener('click',()=>panel.classList.remove('open'));
+  document.getElementById('vx-refresh-notifications').addEventListener('click',loadNotifications);
+  enable.addEventListener('click',async()=>{
+
+try {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+    throw new Error('This browser does not support web push.');
+  }
+
+  const configResponse = await fetch('/api/push-config', {
+    cache: 'no-store'
+  });
+
+  if (!configResponse.ok) {
+    throw new Error('Could not load public key.');
+  }
+
+  const config = await configResponse.json();
+  const publicKey = config.publicKey;
+
+  if (!publicKey) {
+    throw new Error('VAPID public key is missing.');
+  }
+
+  const permission = await Notification.requestPermission();
+
+  if (permission !== 'granted') {
+    throw new Error('Notification permission was not granted.');
+  }
+
+  const registration = await navigator.serviceWorker.ready;
+
+  function urlBase64ToUint8Array(base64) {
+    const padding = '='.repeat((4 - base64.length % 4) % 4);
+    const raw = atob((base64 + padding).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(raw, c => c.charCodeAt(0));
+  }
+
+  let subscription = await registration.pushManager.getSubscription();
+
+  if (!subscription) {
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(publicKey)
+    });
+  }
+
+  const response = await fetch('/api/subscribe', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      subscription: subscription.toJSON()
+    })
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      'Server error: ' + response.status + ' | ' +
+      (result.error || 'Unknown error')
+    );
+  }
+
+  showToast('Push notifications enabled on this device.');
+  enable.textContent = 'Push enabled';
+
+} catch (e) {
+  showToast(e.message || 'Could not enable notifications.');
+}
+  });
+  window.addEventListener('load',loadNotifications);
+  window.addEventListener('veer:notification',e=>showToast(e.detail?.body||e.detail?.title||'New notification'));
 })();
 </script>
+
 </body>
 </html>
