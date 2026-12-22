@@ -1077,23 +1077,6 @@ themeBtn.addEventListener('click', () => {
     setTimeout(updateLogo, 10);
 });
 </script>
-<script src="https://unpkg.com/lenis@1.1.16/dist/lenis.min.js"></script>
-
-<script>
-const lenis = new Lenis({
-    duration: 2.5,
-    smoothWheel: true,
-    wheelMultiplier: 0.8,
-    touchMultiplier: 1.8
-});
-
-function raf(time) {
-    lenis.raf(time);
-    requestAnimationFrame(raf);
-}
-
-requestAnimationFrame(raf);
-</script>
 <style>
 /* Hide default scrollbar */
 html, body{
@@ -1281,9 +1264,8 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
 
         const target = this.getAttribute('href');
 
-        lenis.scrollTo(target,{
-            duration:2
-        });
+        if(target === '#') window.scrollTo({top:0, behavior:'smooth'});
+        else document.querySelector(target)?.scrollIntoView({behavior:'smooth'});
 
     });
 
@@ -1410,5 +1392,21 @@ try {
 })();
 </script>
 
+<!-- Progressive blur (top aur bottom) -->
+<style>
+nav.glass.fixed{background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;border-color:transparent !important}
+.pblur{position:fixed;left:0;right:0;pointer-events:none}
+.pblur.top{--d:to bottom;top:0;height:calc(env(safe-area-inset-top,0px) + 120px);z-index:99}
+.pblur.bot{--d:to top;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 120px);z-index:90}
+.pblur i{position:absolute;inset:0;backdrop-filter:blur(var(--b));-webkit-backdrop-filter:blur(var(--b));-webkit-mask-image:linear-gradient(var(--d),#000 0,transparent var(--m));mask-image:linear-gradient(var(--d),#000 0,transparent var(--m))}
+.pblur i:nth-child(1){--b:1px;--m:100%}
+.pblur i:nth-child(2){--b:2px;--m:85%}
+.pblur i:nth-child(3){--b:4px;--m:72%}
+.pblur i:nth-child(4){--b:8px;--m:60%}
+.pblur i:nth-child(5){--b:16px;--m:48%}
+.pblur::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--d),color-mix(in srgb,var(--bg) 75%,transparent),transparent)}
+</style>
+<div class="pblur top" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="pblur bot" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 </body>
 </html>
