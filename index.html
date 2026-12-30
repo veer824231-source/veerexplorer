@@ -221,22 +221,282 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
 </head>
 <body class="antialiased">
 
-    <div class="welcome-loader" id="welcomeLoader">
-        <div class="loader-content">
-            <svg class="loader-svg" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="2" x2="12" y2="6"></line>
-                <line x1="12" y1="18" x2="12" y2="22"></line>
-                <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
-                <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
-                <line x1="2" y1="12" x2="6" y2="12"></line>
-                <line x1="18" y1="12" x2="22" y2="12"></line>
-                <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
-                <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
-            </svg>
-            <div class="loader-percentage" id="percentCounter">0%</div>
-            <span class="loader-text" id="statusText">Loading System Resources</span>
-        </div>
+    <!-- VEER SPLASH: liquid intro > login/signup > steps > flood -->
+<style>
+#vxs{position:fixed;inset:0;z-index:9999999;overflow:hidden;background:#0021ff;color:#0021ff;font-family:'Plus Jakarta Sans',sans-serif;text-align:center;transition:opacity .7s}
+#vxs,#vxs *{cursor:url('cursor-white.png'),auto!important}
+#vxs button{cursor:url('cursor-white.png'),pointer!important;padding:15px;border:2px solid #0021ff;border-radius:99px;font-weight:800;transition:transform .2s}
+#vxs button:active{transform:scale(.93)}
+#vxs canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#vxs .s-word{position:absolute;top:18%;width:100%;font:800 64px Gluten,cursive;color:#fff3dc;opacity:0;pointer-events:none}
+#vxs.s-nogl .s-word{opacity:1}
+#vxs .s-hint{position:absolute;bottom:36px;width:100%;color:#fff3dc;font-weight:800;font-size:13px;text-shadow:0 0 6px #0021ff,0 0 14px #0021ff;pointer-events:none}
+#vxs.s-up .s-hint{opacity:0}
+#vxs .s-box{position:absolute;left:50%;bottom:0;box-sizing:border-box;width:min(440px,100%);max-height:72%;overflow-y:auto;padding:22px 24px calc(24px + env(safe-area-inset-bottom));background:#fff3dc;border-radius:40px 40px 0 0;transform:translate(-50%,110%);transition:transform .8s cubic-bezier(.2,1.25,.3,1)}
+#vxs.s-up .s-box{transform:translate(-50%,0)}
+#vxs.s-go .s-box{transform:translate(-50%,110%);transition:transform .45s ease-in}
+#vxs .s-bar{height:6px;margin-bottom:18px;background:#0021ff22;border-radius:9px;overflow:hidden}
+#vxs .s-bar i{display:block;height:100%;width:0;background:#0021ff;border-radius:9px;transition:width .6s cubic-bezier(.2,1.4,.4,1)}
+#vxs .s-st{display:none}
+#vxs .s-st.on,#vxs form{display:flex;flex-direction:column;gap:12px}
+#vxs .s-st.on>*,#vxs .s-slide>*{animation:vxPop .55s cubic-bezier(.2,1.5,.4,1) backwards}
+#vxs :is(.s-st.on,.s-slide)>:nth-child(2){animation-delay:.07s}
+#vxs :is(.s-st.on,.s-slide)>:nth-child(3){animation-delay:.14s}
+#vxs :is(.s-st.on,.s-slide)>:nth-child(n+4){animation-delay:.21s}
+#vxs label,#vxs h3{font-family:Gluten,'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:800;line-height:1.2}
+#vxs input{padding:16px 20px;border:2px solid #0021ff;border-radius:99px;background:#fff;color:#0021ff;font:600 16px 'Plus Jakarta Sans',sans-serif;text-align:center}
+#vxs .s-main{background:#0021ff;color:#fff3dc}
+#vxs .s-link{border:0;padding:6px;font-size:13px}
+#vxs :is(input,button):focus-visible{outline:3px solid #0021ff;outline-offset:3px}
+#vxs .s-err{min-height:18px;font-size:13px;color:#c4002f}
+#vxs svg{width:64px;margin:auto;fill:none;stroke:#0021ff;stroke-width:4;stroke-linecap:round;stroke-dasharray:160}
+#vxs .s-st.on>svg{animation:vxDraw 1s ease backwards}
+#vxs.s-out{opacity:0;pointer-events:none}
+@keyframes vxPop{from{opacity:0;transform:translateY(34px) scale(.8)}}
+@keyframes vxDraw{from{stroke-dashoffset:160}}
+@media(prefers-reduced-motion:reduce){#vxs,#vxs *{animation:none!important;transition:none!important}}
+</style>
+<noscript><style>#vxs{display:none}</style></noscript>
+<div id="vxs" role="dialog" aria-modal="true" aria-label="Welcome to Veer Explorex">
+  <canvas aria-hidden="true"></canvas>
+  <h2 class="s-word">Explorex</h2>
+  <p class="s-hint">Touch the liquid</p>
+  <div class="s-box">
+    <div class="s-bar"><i></i></div>
+    <div class="s-st on" data-s="intro"><p>Preparing for launch…</p></div>
+    <div class="s-st" data-s="choose">
+      <button type="button" class="s-main" data-mode="signup">Create account</button>
+      <button type="button" class="s-ghost" data-mode="login">Log in</button>
+      <button type="button" class="s-link" id="vxs-guest">Continue as guest</button>
     </div>
+    <div class="s-st" data-s="form">
+      <form novalidate>
+        <label for="vxs-in"></label>
+        <input id="vxs-in">
+        <p class="s-err" role="alert"></p>
+        <button class="s-main"></button>
+        <button type="button" class="s-link" id="vxs-back">Back</button>
+      </form>
+    </div>
+    <div class="s-st" data-s="done" role="status">
+      <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg>
+      <h3></h3>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  // YAHAN apna asli backend jodein (Firebase Auth ya /api/login, /api/signup).
+  // Abhi ye sirf DEMO hai: koi bhi email/password chal jayega.
+  // Error dikhana ho to: throw new Error('Wrong password')
+  async function vxAuth(mode, data) {
+    await new Promise(ok => setTimeout(ok, 900));
+    return { name: data.name || data.email.split('@')[0] };
+  }
+
+  const r = document.getElementById('vxs'), $ = q => r.querySelector(q);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const form = $('form'), input = $('input'), label = $('label'), err = $('.s-err'),
+        btn = $('form .s-main'), back = $('#vxs-back'), bar = $('.s-bar i');
+  const Q = {
+    name: ['What’s your name?', 'text', 'Enter at least 2 characters.'],
+    email: ['Your email', 'email', 'Enter a valid email, like you@example.com.'],
+    password: ['Password', 'password', 'Use at least 6 characters.']
+  };
+  const FLOW = { login: ['email', 'password'], signup: ['name', 'email', 'password'] };
+  let mode, i = 0, data = {}, raf, pr, paint, up = 0, lift = 0, goAt = 0, tw = 1, m = [9, 9, 0];
+
+  document.documentElement.appendChild(r); // body ke zoom se bahar
+  document.documentElement.style.overflow = 'hidden';
+  document.body.inert = true;
+
+  // Liquid background (WebGL)
+  const c = $('canvas'), gl = c.getContext('webgl'), U = {}, t0 = performance.now();
+  const FRAG = `
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
+  precision highp float;
+  #else
+  precision mediump float;
+  #endif
+  uniform vec2 R; uniform float T,G,L,W; uniform vec3 M; uniform sampler2D S;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+    return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+  float band(float v,float a){return smoothstep(a,a+.012,v)*(1.-smoothstep(a+.012,a+.2,v));}
+  void main(){
+    vec2 uv=(gl_FragCoord.xy-.5*R)/min(R.x,R.y), d=uv-M.xy;
+    float k=M.z*exp(-dot(d,d)*14.);
+    vec2 w=uv-d*k*.6+(.01+.1*exp(-T*2.2))*vec2(sin(uv.y*11.+T*2.),cos(uv.x*11.+T*1.7));
+    vec4 t=texture2D(S,(w-vec2(0.,L))/vec2(W,W*.375)+.5)*smoothstep(0.,1.2,T);
+    vec2 p=w*1.8, o=vec2(n(p+T*.16),n(p+4.7-T*.13));
+    float v=n(p+o*2.3+vec2(T*.06,0.))+k*.12*sin(length(d)*40.-T*8.);
+    float a=band(v,.36)+band(v,.62);
+    a=max(a,smoothstep(.03,.45,t.g))*(1.-smoothstep(.3,.62,t.r));
+    vec3 cream=vec3(1.,.953,.863), col=mix(vec3(0.,.13,1.),cream,clamp(a,0.,1.));
+    float e=length(uv-vec2(0.,L))-G*G*2.6+.14*n(uv*5.+T);
+    col=mix(col,cream,(1.-smoothstep(0.,.02,e))*step(.001,G));
+    gl_FragColor=vec4(col,1.);
+  }`;
+  if (gl) {
+    pr = gl.createProgram();
+    const add = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(pr, s); };
+    add(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}');
+    add(gl.FRAGMENT_SHADER, FRAG);
+    gl.linkProgram(pr);
+  }
+  const ok3d = gl && gl.getProgramParameter(pr, gl.LINK_STATUS);
+  if (ok3d) {
+    gl.useProgram(pr);
+    ['R', 'T', 'G', 'L', 'W', 'M'].forEach(k => U[k] = gl.getUniformLocation(pr, k));
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const tc = document.createElement('canvas'), tx = tc.getContext('2d');
+    tc.width = 1024; tc.height = 384;
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    paint = () => { // "Explorex" ko liquid ka hissa banata hai: red = letters, green = glow
+      const font = s => `800 ${s}px Gluten, 'Comic Sans MS', cursive`;
+      tx.globalCompositeOperation = 'source-over';
+      tx.shadowColor = 'transparent';
+      tx.fillStyle = '#000'; tx.fillRect(0, 0, 1024, 384);
+      tx.globalCompositeOperation = 'lighter';
+      tx.font = font(200);
+      tx.font = font(Math.min(230, 200 * 840 / tx.measureText('Explorex').width));
+      tx.textAlign = 'center'; tx.textBaseline = 'middle'; tx.lineJoin = 'round';
+      tx.shadowOffsetX = 2000;
+      [['#0f0', 45, 40], ['#f00', 7, 5]].forEach(([col, blur, line]) => {
+        tx.shadowColor = col; tx.shadowBlur = blur; tx.lineWidth = line;
+        tx.strokeText('Explorex', -1488, 192); tx.fillText('Explorex', -1488, 192);
+      });
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc);
+      if (calm) draw();
+    };
+  } else r.classList.add('s-nogl');
+
+  function draw(now = performance.now()) {
+    if (!ok3d) return;
+    const goal = up * .26 * c.height / Math.min(c.width, c.height);
+    lift += (goal - lift) * (calm ? 1 : .06);
+    m[2] *= .95;
+    gl.uniform2f(U.R, c.width, c.height);
+    gl.uniform1f(U.T, calm ? 9 : (now - t0) / 1000);
+    gl.uniform1f(U.G, goAt ? Math.min((now - goAt) / 900, 1) : 0);
+    gl.uniform1f(U.L, lift);
+    gl.uniform1f(U.W, tw);
+    gl.uniform3f(U.M, m[0], m[1], m[2]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!calm) raf = requestAnimationFrame(draw);
+  }
+  function size() {
+    const d = Math.min(devicePixelRatio || 1, 1.5);
+    c.width = c.clientWidth * d; c.height = c.clientHeight * d;
+    tw = Math.min(.96 * c.width / Math.min(c.width, c.height), 1.25);
+    if (ok3d) gl.viewport(0, 0, c.width, c.height);
+    if (calm) draw();
+  }
+  function touch(e, power) {
+    const s = Math.min(innerWidth, innerHeight);
+    m = [(e.clientX - innerWidth / 2) / s, (innerHeight / 2 - e.clientY) / s, power];
+  }
+  r.addEventListener('pointermove', e => touch(e, .6));
+  r.addEventListener('pointerdown', e => touch(e, 1.2));
+  addEventListener('resize', size);
+  size();
+  if (paint) {
+    paint();
+    const f = document.createElement('link');
+    f.rel = 'stylesheet';
+    f.href = 'https://fonts.googleapis.com/css2?family=Gluten:wght@800&display=swap';
+    f.onload = () => document.fonts.load('800 100px Gluten').then(paint);
+    document.head.append(f);
+  }
+  if (!calm) draw();
+
+  const show = n => {
+    up = n === 'intro' ? 0 : 1;
+    r.classList.toggle('s-up', !!up);
+    r.querySelectorAll('.s-st').forEach(s => s.classList.toggle('on', s.dataset.s === n));
+    if (calm) draw();
+  };
+  const fill = p => bar.style.width = p * 100 + '%';
+  const reveal = () => ['heroText1', 'heroText2'].forEach((id, n) =>
+    setTimeout(() => document.getElementById(id)?.classList.add('start-hero-anim'), n * 250));
+
+  function enter() {
+    if (r.classList.contains('s-go')) return;
+    goAt = performance.now(); // cream flood
+    r.classList.add('s-go');
+    setTimeout(() => { r.classList.add('s-out'); reveal(); }, calm ? 0 : 900);
+    setTimeout(() => {
+      cancelAnimationFrame(raf);
+      removeEventListener('resize', size);
+      r.remove();
+      document.body.inert = false;
+      document.documentElement.style.overflow = '';
+    }, calm ? 50 : 1600);
+  }
+  function done(text) { fill(1); $('h3').textContent = text; show('done'); setTimeout(enter, 1400); }
+  function ask() {
+    const k = FLOW[mode][i];
+    [label.textContent, input.type] = Q[k];
+    input.name = k;
+    input.autocomplete = k !== 'password' ? k : mode === 'signup' ? 'new-password' : 'current-password';
+    input.value = data[k] || '';
+    err.textContent = '';
+    btn.textContent = i < FLOW[mode].length - 1 ? 'Continue' : mode === 'login' ? 'Log in' : 'Create account';
+    fill((i + 1) / (FLOW[mode].length + 1));
+    show('form');
+    form.classList.remove('s-slide'); void form.offsetWidth; form.classList.add('s-slide');
+    input.focus();
+  }
+
+  r.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; i = 0; data = {}; ask(); });
+  $('#vxs-guest').onclick = () => { try { sessionStorage.setItem('vxGuest', 1); } catch (e) {} enter(); };
+  back.onclick = () => { if (i) { i--; ask(); } else { fill(0); show('choose'); } };
+
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    const k = FLOW[mode][i], v = k === 'password' ? input.value : input.value.trim();
+    const ok = k === 'email' ? /^\S+@\S+\.\S+$/.test(v) : v.length >= (k === 'password' ? 6 : 2);
+    if (!ok) {
+      err.textContent = Q[k][2];
+      if (!calm) input.animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], { duration: 200, iterations: 2 });
+      return input.focus();
+    }
+    data[k] = v;
+    if (i < FLOW[mode].length - 1) { i++; return ask(); }
+    btn.disabled = back.disabled = true;
+    btn.textContent = 'Please wait…';
+    try {
+      const u = await vxAuth(mode, data);
+      try { localStorage.setItem('vxUser', JSON.stringify({ name: u.name })); } catch (e) {} // password save nahi hota
+      data = {};
+      input.value = '';
+      done((mode === 'signup' ? 'Welcome aboard, ' : 'Welcome back, ') + u.name);
+    } catch (e) {
+      err.textContent = e.message || 'Something went wrong. Try again.';
+      btn.textContent = 'Try again';
+    }
+    btn.disabled = back.disabled = false;
+  };
+
+  let user, guest;
+  try { user = JSON.parse(localStorage.getItem('vxUser')); guest = sessionStorage.getItem('vxGuest'); } catch (e) {}
+  const force = new URLSearchParams(location.search).has('splash');
+  bar.style.transitionDuration = '2s';
+  requestAnimationFrame(() => fill(1));
+  setTimeout(() => {
+    bar.style.transitionDuration = '';
+    if (!force && user?.name) done('Welcome back, ' + user.name);
+    else if (!force && guest) enter();
+    else { fill(0); show('choose'); }
+  }, 2200);
+})();
+</script>
 
     <nav class="fixed top-0 w-full z-[100] glass border-b px-4 md:px-12 py-5 flex justify-between items-center">
         <div class="flex items-center">
@@ -417,58 +677,6 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
     </section>
 
     <script>
-        window.addEventListener('DOMContentLoaded', () => {
-            const percentCounter = document.getElementById('percentCounter');
-            const statusText = document.getElementById('statusText');
-            let currentPercent = 0;
-
-            // Fluid speed acceleration loop simulation
-            const progressInterval = setInterval(() => {
-                // Thoda non-linear random increments generate karne ke liye taaki calculation asli lage
-                let increment = Math.floor(Math.random() * 3) + 1; 
-                currentPercent += increment;
-
-                if (currentPercent >= 100) {
-                    currentPercent = 100;
-                    clearInterval(progressInterval);
-                    percentCounter.textContent = "100%";
-                    statusText.textContent = "LAUNCHING SUITE";
-                    
-                    // 100% hone par direct launch trigger
-                    setTimeout(launchMainApp, 300);
-                } else {
-                    percentCounter.textContent = currentPercent + "%";
-                    
-                    // Percentage ke mutabik status text change text simulation (optional clean interface look)
-                    if(currentPercent > 40 && currentPercent < 75) {
-                        statusText.textContent = "Loading Quantum Cores";
-                    } else if(currentPercent >= 75) {
-                        statusText.textContent = "Finalizing Core Interface";
-                    }
-                }
-            }, 45); // Smooth processing interval
-
-            function launchMainApp() {
-                const globalLoader = document.getElementById('welcomeLoader');
-                if(globalLoader) {
-                    globalLoader.classList.add('loaded'); // Loader upar slide karega
-                }
-
-                // Smoothly unfreeze core UI text animations layer wise
-                setTimeout(() => {
-                    const txt1 = document.getElementById('heroText1');
-                    const txt2 = document.getElementById('heroText2');
-                    
-                    if(txt1) txt1.classList.add('start-hero-anim');
-                    
-                    setTimeout(() => {
-                        if(txt2) txt2.classList.add('start-hero-anim');
-                    }, 250); 
-
-                }, 400);
-            }
-        });
-
         function toggleMenu() {
             document.getElementById('mobile-nav').classList.toggle('open');
         }
