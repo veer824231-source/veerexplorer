@@ -185,7 +185,7 @@
     </style>
 
 <style id="veer-notification-styles">
-#vx-notification-trigger{position:fixed;right:22px;top:100px;z-index:180;display:flex;align-items:center;gap:9px;padding:12px 16px;border:1px solid rgba(99,102,241,.28);border-radius:18px;background:rgba(255,255,255,.78);color:#111827;box-shadow:0 12px 35px rgba(15,23,42,.12);backdrop-filter:blur(22px);font:700 12px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+#vx-notification-trigger{position:fixed;right:22px;top:100px;z-index:180;display:flex;align-items:center;gap:9px;padding:12px 16px;border:1px solid rgba(99,102,241,.28);border-radius:18px;background:rgba(255,255,255,.78);color:#111827;box-shadow:0 12px 35px rgba(15,23,42,.12);backdrop-filter:blur(22px);font:700 12px 'Plus Jakarta Sans',sans-serif;cursor:default}
 html:not(.light) #vx-notification-trigger{background:rgba(15,23,42,.82);color:#e2e8f0}
 #vx-notification-trigger svg{width:18px;height:18px}
 #vx-notification-count{display:none;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:#4f46e5;color:white;font-size:10px;align-items:center;justify-content:center}
@@ -200,7 +200,7 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
 .vx-n-body{font-size:12px;line-height:1.55;opacity:.68}
 .vx-n-empty{padding:28px 20px;text-align:center;font-size:12px;opacity:.55}
 .vx-n-actions{display:flex;gap:8px;padding:14px 18px;border-top:1px solid rgba(148,163,184,.18)}
-.vx-n-btn{border:0;border-radius:12px;padding:10px 13px;font-size:11px;font-weight:800;cursor:pointer;background:#4f46e5;color:white}
+.vx-n-btn{border:0;border-radius:12px;padding:10px 13px;font-size:11px;font-weight:800;cursor:default;background:#4f46e5;color:white}
 .vx-n-btn.secondary{background:rgba(148,163,184,.18);color:inherit}
 #vx-notification-toast{position:fixed;right:22px;bottom:24px;z-index:500;max-width:min(360px,calc(100vw - 32px));padding:15px 18px;border-radius:18px;background:#111827;color:white;box-shadow:0 18px 50px rgba(0,0,0,.25);font:12px 'Plus Jakarta Sans',sans-serif;display:none}
 #vx-notification-toast.show{display:block;animation:vxPanelIn .2s ease-out}
@@ -286,12 +286,28 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
 </div>
 <script>
 (() => {
-  // YAHAN apna asli backend jodein (Firebase Auth ya /api/login, /api/signup).
-  // Abhi ye sirf DEMO hai: koi bhi email/password chal jayega.
-  // Error dikhana ho to: throw new Error('Wrong password')
+  /*
+    OWNER LOGIN SETTINGS — edit these 3 values in this HTML file.
+    Important: this is browser-only protection, NOT secure authentication.
+    Anyone who can inspect the source code can see these credentials.
+  */
+  const VX_OWNER = {
+    name: 'Veer Kumar',
+    email: 'veer824231@gmail.com',
+    password: 'veer824231'
+  };
+
   async function vxAuth(mode, data) {
-    await new Promise(ok => setTimeout(ok, 900));
-    return { name: data.name || data.email.split('@')[0] };
+    await new Promise(ok => setTimeout(ok, 450));
+    if (mode !== 'login') {
+      throw new Error('Owner account is configured in the HTML code. Use Log in.');
+    }
+    const emailMatch = data.email.trim().toLowerCase() === VX_OWNER.email.toLowerCase();
+    const passwordMatch = data.password === VX_OWNER.password;
+    if (!emailMatch || !passwordMatch) {
+      throw new Error('Incorrect owner email or password. You can continue as guest.');
+    }
+    return { name: VX_OWNER.name, role: 'owner' };
   }
 
   const r = document.getElementById('vxs'), $ = q => r.querySelector(q);
@@ -426,8 +442,10 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
   const reveal = () => ['heroText1', 'heroText2'].forEach((id, n) =>
     setTimeout(() => document.getElementById(id)?.classList.add('start-hero-anim'), n * 250));
 
-  function enter() {
+  function enter(role = 'owner') {
     if (r.classList.contains('s-go')) return;
+    window.VX_ACCESS_ROLE = role;
+    window.dispatchEvent(new CustomEvent('vx-access-change', { detail: { role } }));
     goAt = performance.now(); // cream flood
     r.classList.add('s-go');
     setTimeout(() => { r.classList.add('s-out'); reveal(); }, calm ? 0 : 900);
@@ -455,7 +473,11 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
   }
 
   r.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; i = 0; data = {}; ask(); });
-  $('#vxs-guest').onclick = () => { try { sessionStorage.setItem('vxGuest', 1); } catch (e) {} enter(); };
+  $('#vxs-guest').onclick = () => {
+    try { sessionStorage.setItem('vxGuest', '1'); } catch (e) {}
+    try { localStorage.removeItem('vxUser'); } catch (e) {}
+    enter('guest');
+  };
   back.onclick = () => { if (i) { i--; ask(); } else { fill(0); show('choose'); } };
 
   form.onsubmit = async ev => {
@@ -473,10 +495,13 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
     btn.textContent = 'Please wait…';
     try {
       const u = await vxAuth(mode, data);
-      try { localStorage.setItem('vxUser', JSON.stringify({ name: u.name })); } catch (e) {} // password save nahi hota
+      try {
+        localStorage.setItem('vxUser', JSON.stringify({ name: u.name, role: 'owner' }));
+        sessionStorage.removeItem('vxGuest');
+      } catch (e) {}
       data = {};
       input.value = '';
-      done((mode === 'signup' ? 'Welcome aboard, ' : 'Welcome back, ') + u.name);
+      done('Owner access granted, ' + u.name);
     } catch (e) {
       err.textContent = e.message || 'Something went wrong. Try again.';
       btn.textContent = 'Try again';
@@ -492,7 +517,7 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
   setTimeout(() => {
     bar.style.transitionDuration = '';
     if (!force && user?.name) done('Welcome back, ' + user.name);
-    else if (!force && guest) enter();
+    else if (!force && guest) enter('guest');
     else { fill(0); show('choose'); }
   }, 2200);
 })();
@@ -1616,5 +1641,112 @@ nav.glass.fixed{background:transparent !important;backdrop-filter:none !importan
 </style>
 <div class="pblur top" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div class="pblur bot" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+<style id="vx-access-ui">
+#vx-guest-page{position:fixed;inset:0;z-index:999990;background:#f8fafc;color:#0f172a;display:none;overflow:auto;font-family:'Plus Jakarta Sans',sans-serif}
+#vx-guest-page.vx-visible{display:block}
+.vx-guest-wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:28px}
+.vx-guest-card{width:min(560px,100%);padding:38px;border:1px solid rgba(99,102,241,.18);border-radius:30px;background:rgba(255,255,255,.88);box-shadow:0 25px 80px rgba(15,23,42,.10);text-align:center}
+.vx-guest-kicker{font-size:10px;font-weight:800;letter-spacing:.25em;color:#6366f1;text-transform:uppercase}
+.vx-guest-card h1{font-size:clamp(32px,7vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.06em;margin:16px 0}
+.vx-guest-card p{font-size:14px;line-height:1.8;color:#64748b}
+.vx-guest-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+.vx-guest-actions button{padding:13px 19px;border-radius:999px;font-size:12px;font-weight:800}
+.vx-guest-primary{background:#4f46e5;color:white}
+.vx-guest-secondary{background:#eef2ff;color:#3730a3}
+#vx-owner-tools{position:fixed;right:18px;bottom:18px;z-index:999980;display:none;gap:9px;align-items:center;padding:10px 12px;border:1px solid rgba(99,102,241,.2);border-radius:18px;background:rgba(255,255,255,.9);color:#111827;box-shadow:0 12px 40px rgba(15,23,42,.15);backdrop-filter:blur(20px);font:700 11px 'Plus Jakarta Sans',sans-serif}
+#vx-owner-tools.vx-visible{display:flex}
+#vx-owner-tools button{border:0;border-radius:11px;padding:9px 12px;background:#4f46e5;color:#fff;font-weight:800}
+#vx-owner-panel{position:fixed;inset:0;z-index:999985;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(15,23,42,.35);backdrop-filter:blur(12px)}
+#vx-owner-panel.vx-visible{display:flex}
+.vx-owner-card{width:min(520px,100%);padding:28px;border-radius:26px;background:#fff;color:#0f172a;box-shadow:0 25px 90px rgba(15,23,42,.22)}
+.vx-owner-card h2{font-size:26px;font-weight:800;letter-spacing:-.04em}
+.vx-owner-card p{font-size:13px;color:#64748b;line-height:1.7;margin:10px 0 18px}
+.vx-owner-card button{padding:11px 15px;border-radius:12px;background:#4f46e5;color:white;font-size:12px;font-weight:800}
+.vx-owner-card button.vx-close{background:#eef2ff;color:#3730a3;margin-left:7px}
+@media(max-width:600px){#vx-owner-tools{right:10px;bottom:10px;left:10px;justify-content:space-between}.vx-guest-card{padding:28px 20px}}
+</style>
+
+<section id="vx-guest-page" aria-label="Guest page">
+  <div class="vx-guest-wrap">
+    <div class="vx-guest-card">
+      <div class="vx-guest-kicker">VEER EXPLOREX · GUEST ACCESS</div>
+      <h1>Welcome to<br><span style="background:linear-gradient(90deg,#4f46e5,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent">Explorex.</span></h1>
+      <p>You are browsing as a guest. Owner controls, private settings and management tools are not available in this view.</p>
+      <div class="vx-guest-actions">
+        <button class="vx-guest-primary" id="vx-guest-login">Owner log in</button>
+        <button class="vx-guest-secondary" id="vx-guest-home">Explore public website</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="vx-owner-tools">
+  <span>OWNER MODE</span>
+  <button id="vx-open-owner">Owner controls</button>
+  <button id="vx-owner-logout">Log out</button>
+</div>
+
+<div id="vx-owner-panel">
+  <div class="vx-owner-card">
+    <div style="font-size:10px;font-weight:800;letter-spacing:.2em;color:#6366f1">VEER EXPLOREX</div>
+    <h2>Owner controls</h2>
+    <p>Owner session is active on this browser. This panel is a local UI area; it does not create server-side access control.</p>
+    <p><strong>Signed in as:</strong> <span id="vx-owner-name">Owner</span></p>
+    <button id="vx-owner-panel-close" class="vx-close">Close</button>
+    <button id="vx-owner-panel-logout">Log out</button>
+  </div>
+</div>
+
+<script id="vx-access-controller">
+(() => {
+  const guestPage = document.getElementById('vx-guest-page');
+  const ownerTools = document.getElementById('vx-owner-tools');
+  const ownerPanel = document.getElementById('vx-owner-panel');
+  const ownerName = document.getElementById('vx-owner-name');
+
+  function showOwner(name) {
+    guestPage.classList.remove('vx-visible');
+    ownerTools.classList.add('vx-visible');
+    ownerName.textContent = name || 'Owner';
+    window.VX_ACCESS_ROLE = 'owner';
+  }
+  function showGuest() {
+    ownerTools.classList.remove('vx-visible');
+    ownerPanel.classList.remove('vx-visible');
+    guestPage.classList.add('vx-visible');
+    window.VX_ACCESS_ROLE = 'guest';
+  }
+  function logout() {
+    try { localStorage.removeItem('vxUser'); sessionStorage.removeItem('vxGuest'); } catch(e) {}
+    location.href = location.pathname + '?splash=1';
+  }
+
+  document.getElementById('vx-open-owner').addEventListener('click', () => ownerPanel.classList.add('vx-visible'));
+  document.getElementById('vx-owner-panel-close').addEventListener('click', () => ownerPanel.classList.remove('vx-visible'));
+  document.getElementById('vx-owner-logout').addEventListener('click', logout);
+  document.getElementById('vx-owner-panel-logout').addEventListener('click', logout);
+  document.getElementById('vx-guest-login').addEventListener('click', () => {
+    try { sessionStorage.removeItem('vxGuest'); } catch(e) {}
+    location.href = location.pathname + '?splash=1';
+  });
+  document.getElementById('vx-guest-home').addEventListener('click', () => {
+    guestPage.classList.remove('vx-visible');
+    // Guest stays in guest mode; the public website is visible without owner tools.
+  });
+
+  // The splash script stores the role/session before it closes.
+  const check = () => {
+    let user = null, guest = false;
+    try { user = JSON.parse(localStorage.getItem('vxUser') || 'null'); guest = sessionStorage.getItem('vxGuest') === '1'; } catch(e) {}
+    if (user && user.role === 'owner') showOwner(user.name);
+    else if (guest) showGuest();
+  };
+  check();
+  window.addEventListener('pageshow', check);
+  window.addEventListener('vx-access-change', check);
+})();
+</script>
+
 </body>
 </html>
