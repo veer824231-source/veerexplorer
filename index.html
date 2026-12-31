@@ -3,7 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#F8FAFC">
+<meta name="theme-color" content="##0021FF">
+<script>
+  // ===== Phone browser bar ka color: yahan badlo =====
+  const THEME_COLORS = { light: '#0021FF', dark: '#020617' };
+
+  (function () {
+    const root = document.documentElement;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const mode = () => root.classList.contains('light') ? 'light' : 'dark';
+
+    function apply() {
+      meta.setAttribute('content', THEME_COLORS[mode()]);
+      root.style.colorScheme = mode();
+    }
+
+    // Pichhli baar ka light/dark choice wapas lagao
+    try {
+      const saved = localStorage.getItem('vxTheme');
+      if (saved) root.classList.toggle('light', saved === 'light');
+    } catch (e) {}
+    apply();
+
+    // Theme toggle hote hi color update + save
+    new MutationObserver(function () {
+      apply();
+      try { localStorage.setItem('vxTheme', mode()); } catch (e) {}
+    }).observe(root, { attributes: true, attributeFilter: ['class'] });
+
+    // Kisi page/section ke liye custom color: setThemeColor('#6366F1')
+    window.setThemeColor = function (color) {
+      THEME_COLORS[mode()] = color;
+      apply();
+    };
+  })();
+</script>
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="logo.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -297,17 +331,38 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
     password: 'veer824231'
   };
 
+  // Member accounts isi browser mein save hote hain (server nahi hai)
+  async function sha(t) {
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+    return Array.from(new Uint8Array(h), x => x.toString(16).padStart(2, '0')).join('');
+  }
+
   async function vxAuth(mode, data) {
     await new Promise(ok => setTimeout(ok, 450));
-    if (mode !== 'login') {
-      throw new Error('Owner account is configured in the HTML code. Use Log in.');
+    const email = data.email.trim().toLowerCase();
+    const isOwner = email === VX_OWNER.email.toLowerCase();
+    let members = {};
+    try { members = JSON.parse(localStorage.getItem('vxMembers')) || {}; } catch (e) {}
+
+    if (mode === 'signup') {
+      if (isOwner || members[email]) throw new Error('This email already has an account. Use Log in.');
+      members[email] = { name: data.name, photo: data.photo || '', hash: await sha(data.password) };
+      localStorage.setItem('vxMembers', JSON.stringify(members));
+      return { name: data.name, photo: data.photo || '', role: 'member' };
     }
-    const emailMatch = data.email.trim().toLowerCase() === VX_OWNER.email.toLowerCase();
-    const passwordMatch = data.password === VX_OWNER.password;
-    if (!emailMatch || !passwordMatch) {
-      throw new Error('Incorrect owner email or password. You can continue as guest.');
-    }
-    return { name: VX_OWNER.name, role: 'owner' };
+    if (isOwner && data.password === VX_OWNER.password) return { name: VX_OWNER.name, role: 'owner' };
+    const m = members[email];
+    if (m && m.hash === await sha(data.password)) return { name: m.name, photo: m.photo, role: 'member' };
+    throw new Error('Incorrect email or password.');
+  }
+
+  // Photo ko chhota (160px square) karta hai taaki save ho sake
+  async function shrink(file) {
+    const img = await createImageBitmap(file);
+    const cv = document.createElement('canvas'), n = Math.min(img.width, img.height);
+    cv.width = cv.height = 160;
+    cv.getContext('2d').drawImage(img, (img.width - n) / 2, (img.height - n) / 2, n, n, 0, 0, 160, 160);
+    return cv.toDataURL('image/jpeg', .8);
   }
 
   const r = document.getElementById('vxs'), $ = q => r.querySelector(q);
@@ -317,9 +372,10 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
   const Q = {
     name: ['What’s your name?', 'text', 'Enter at least 2 characters.'],
     email: ['Your email', 'email', 'Enter a valid email, like you@example.com.'],
-    password: ['Password', 'password', 'Use at least 6 characters.']
+    password: ['Password', 'password', 'Use at least 6 characters.'],
+    photo: ['Profile photo (optional)', 'file', 'This image could not be read. Choose another one.']
   };
-  const FLOW = { login: ['email', 'password'], signup: ['name', 'email', 'password'] };
+  const FLOW = { login: ['email', 'password'], signup: ['name', 'email', 'password', 'photo'] };
   let mode, i = 0, data = {}, raf, pr, paint, up = 0, lift = 0, goAt = 0, tw = 1, m = [9, 9, 0];
 
   document.documentElement.appendChild(r); // body ke zoom se bahar
@@ -457,13 +513,29 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
       document.documentElement.style.overflow = '';
     }, calm ? 50 : 1600);
   }
-  function done(text) { fill(1); $('h3').textContent = text; show('done'); setTimeout(enter, 1400); }
+  function done(text, role) { fill(1); $('h3').textContent = text; show('done'); setTimeout(() => enter(role), 1400); }
+  const preview = new Image();
+  preview.alt = 'Profile preview';
+  preview.style.cssText = 'width:96px;height:96px;border-radius:50%;object-fit:cover;align-self:center';
+  input.before(preview);
+  input.addEventListener('change', async () => {
+    if (input.type !== 'file' || !input.files[0]) return;
+    try {
+      data.photo = preview.src = await shrink(input.files[0]);
+      preview.hidden = false;
+      err.textContent = '';
+    } catch (e) { err.textContent = Q.photo[2]; }
+  });
+
   function ask() {
     const k = FLOW[mode][i];
     [label.textContent, input.type] = Q[k];
     input.name = k;
-    input.autocomplete = k !== 'password' ? k : mode === 'signup' ? 'new-password' : 'current-password';
-    input.value = data[k] || '';
+    input.accept = k === 'photo' ? 'image/*' : '';
+    preview.hidden = !(k === 'photo' && data.photo);
+    if (data.photo) preview.src = data.photo;
+    input.autocomplete = k === 'photo' ? 'off' : k !== 'password' ? k : mode === 'signup' ? 'new-password' : 'current-password';
+    input.value = k === 'photo' ? '' : data[k] || '';
     err.textContent = '';
     btn.textContent = i < FLOW[mode].length - 1 ? 'Continue' : mode === 'login' ? 'Log in' : 'Create account';
     fill((i + 1) / (FLOW[mode].length + 1));
@@ -482,8 +554,8 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
 
   form.onsubmit = async ev => {
     ev.preventDefault();
-    const k = FLOW[mode][i], v = k === 'password' ? input.value : input.value.trim();
-    const ok = k === 'email' ? /^\S+@\S+\.\S+$/.test(v) : v.length >= (k === 'password' ? 6 : 2);
+    const k = FLOW[mode][i], v = k === 'photo' ? data.photo || '' : k === 'password' ? input.value : input.value.trim();
+    const ok = k === 'photo' ? true : k === 'email' ? /^\S+@\S+\.\S+$/.test(v) : v.length >= (k === 'password' ? 6 : 2);
     if (!ok) {
       err.textContent = Q[k][2];
       if (!calm) input.animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], { duration: 200, iterations: 2 });
@@ -496,12 +568,12 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
     try {
       const u = await vxAuth(mode, data);
       try {
-        localStorage.setItem('vxUser', JSON.stringify({ name: u.name, role: 'owner' }));
+        localStorage.setItem('vxUser', JSON.stringify(u));
         sessionStorage.removeItem('vxGuest');
       } catch (e) {}
       data = {};
       input.value = '';
-      done('Owner access granted, ' + u.name);
+      done((u.role === 'owner' ? 'Owner access granted, ' : 'Welcome, ') + u.name, u.role);
     } catch (e) {
       err.textContent = e.message || 'Something went wrong. Try again.';
       btn.textContent = 'Try again';
@@ -516,7 +588,7 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
   requestAnimationFrame(() => fill(1));
   setTimeout(() => {
     bar.style.transitionDuration = '';
-    if (!force && user?.name) done('Welcome back, ' + user.name);
+    if (!force && user?.name) done('Welcome back, ' + user.name, user.role);
     else if (!force && guest) enter('guest');
     else { fill(0); show('choose'); }
   }, 2200);
@@ -1735,11 +1807,30 @@ nav.glass.fixed{background:transparent !important;backdrop-filter:none !importan
     // Guest stays in guest mode; the public website is visible without owner tools.
   });
 
+  function showMember(user) {
+    guestPage.classList.remove('vx-visible');
+    if (document.getElementById('vx-profile')) return;
+    const b = document.createElement('button');
+    b.id = 'vx-profile';
+    b.title = user.name + ' (log out)';
+    b.style.cssText = 'width:36px;height:36px;border-radius:50%;overflow:hidden;background:#6366f1;color:#fff;font-weight:800';
+    if (user.photo) {
+      const img = new Image();
+      img.src = user.photo;
+      img.alt = user.name;
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover';
+      b.append(img);
+    } else b.textContent = user.name.charAt(0).toUpperCase();
+    b.onclick = () => { if (confirm('Log out?')) logout(); };
+    document.getElementById('pwaInstallBtn').before(b);
+  }
+
   // The splash script stores the role/session before it closes.
   const check = () => {
     let user = null, guest = false;
     try { user = JSON.parse(localStorage.getItem('vxUser') || 'null'); guest = sessionStorage.getItem('vxGuest') === '1'; } catch(e) {}
     if (user && user.role === 'owner') showOwner(user.name);
+    else if (user && user.role === 'member') showMember(user);
     else if (guest) showGuest();
   };
   check();
