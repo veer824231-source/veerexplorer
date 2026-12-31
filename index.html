@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="##0021FF">
+<meta name="theme-color" content="#0021FF">
 <script>
   // ===== Phone browser bar ka color: yahan badlo =====
   const THEME_COLORS = { light: '#0021FF', dark: '#020617' };
@@ -252,6 +252,29 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
 }
 </style>
 
+<style>
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  .vx-switching, .vx-switching * { transition: none !important; }
+</style>
+<script>
+  // Dark/light change button se ripple ki tarah phailta hai
+  function vxRipple(btn, change) {
+    const root = document.documentElement;
+    const apply = () => { change(); if (window.updateLogo) updateLogo(); };
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+
+    const box = btn.getBoundingClientRect();
+    const x = box.left + box.width / 2, y = box.top + box.height / 2;
+    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add('vx-switching');
+    const t = document.startViewTransition(apply);
+    t.ready.then(() => root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+      { duration: 700, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' }
+    )).catch(() => {});
+    t.finished.finally(() => root.classList.remove('vx-switching'));
+  }
+</script>
 </head>
 <body class="antialiased">
 
@@ -527,11 +550,40 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
     } catch (e) { err.textContent = Q.photo[2]; }
   });
 
+  // 6 ready-made avatars
+  const avatars = document.createElement('div');
+  avatars.style.cssText = 'display:none;flex-wrap:wrap;justify-content:center;gap:8px';
+  [['🦁', '#fbbf24'], ['🐼', '#a7f3d0'], ['🦊', '#fdba74'], ['🚀', '#a5b4fc'], ['🤖', '#67e8f9'], ['🐯', '#f9a8d4']].forEach(([icon, color]) => {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 160;
+    const x = cv.getContext('2d');
+    x.fillStyle = color;
+    x.fillRect(0, 0, 160, 160);
+    x.font = '90px sans-serif';
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillText(icon, 80, 88);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = icon;
+    b.setAttribute('aria-label', 'Choose avatar ' + icon);
+    b.style.cssText = 'width:48px;height:48px;padding:0;font-size:24px;background:' + color;
+    b.onclick = () => {
+      data.photo = preview.src = cv.toDataURL('image/jpeg', .85);
+      preview.hidden = false;
+      input.value = '';
+      err.textContent = '';
+    };
+    avatars.append(b);
+  });
+  input.before(avatars);
+
   function ask() {
     const k = FLOW[mode][i];
     [label.textContent, input.type] = Q[k];
     input.name = k;
     input.accept = k === 'photo' ? 'image/*' : '';
+    avatars.style.display = k === 'photo' ? 'flex' : 'none';
     preview.hidden = !(k === 'photo' && data.photo);
     if (data.photo) preview.src = data.photo;
     input.autocomplete = k === 'photo' ? 'off' : k !== 'password' ? k : mode === 'signup' ? 'new-password' : 'current-password';
@@ -615,7 +667,7 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
             <button id="pwaInstallBtn" class="bg-indigo-600/20 border border-indigo-500/50 px-4 py-2 rounded-full font-bold text-[10px] uppercase tracking-widest text-indigo-400 hover:bg-indigo-600 hover:text-white transition-all">
                 Install
             </button>
-            <button onclick="document.documentElement.classList.toggle('light')" class="p-2 rounded-xl glass">🌓</button>
+            <button onclick="vxRipple(this, () => document.documentElement.classList.toggle('light'))" class="p-2 rounded-xl glass" aria-label="Dark mode">🌓</button>
             <a href="be.apk" download class="hidden sm:flex bg-white/10 hover:bg-white/20 px-4 py-2 rounded-full font-bold text-[10px] uppercase tracking-widest items-center gap-2 border border-white/10 transition">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                 Get APK
