@@ -2,7 +2,7 @@
 <html lang="en" class="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0021FF">
 <script>
   // ===== Phone browser bar ka color: yahan badlo =====
@@ -43,7 +43,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="My App">
+<meta name="apple-mobile-web-app-title" content="Veer Explorex">
 
     <title>VEER EXPLOREX</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -351,13 +351,22 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
   const VX_OWNER = {
     name: 'Veer Kumar',
     email: 'veer824231@gmail.com',
-    password: 'veer824231'
+    // Never type the password here. Use make-password.html and paste the two lines.
+    salt: '6278377ed528f4a15cf36a45bb87ade1',
+    hash: '088b705a5df3def359b8d9dbc4bfcf46024a4a02ce23cf0d37a6c6a9de1726b3'
   };
 
   // Member accounts isi browser mein save hote hain (server nahi hai)
   async function sha(t) {
     const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
     return Array.from(new Uint8Array(h), x => x.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function pbkdf2(pw, salt) {
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: 600000 }, key, 256);
+    return Array.from(new Uint8Array(bits), x => x.toString(16).padStart(2, '0')).join('');
   }
 
   async function vxAuth(mode, data) {
@@ -373,7 +382,7 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
       localStorage.setItem('vxMembers', JSON.stringify(members));
       return { name: data.name, photo: data.photo || '', role: 'member' };
     }
-    if (isOwner && data.password === VX_OWNER.password) return { name: VX_OWNER.name, role: 'owner' };
+    if (isOwner && VX_OWNER.hash && await pbkdf2(data.password, VX_OWNER.salt) === VX_OWNER.hash) return { name: VX_OWNER.name, role: 'owner' };
     const m = members[email];
     if (m && m.hash === await sha(data.password)) return { name: m.name, photo: m.photo, role: 'member' };
     throw new Error('Incorrect email or password.');
@@ -1033,7 +1042,7 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
     </section>
 
     <section class="py-40 px-6 max-w-4xl mx-auto">
-        <h2 class="text-4xl md:text-6xl font-black mb-20 text-center tracking-tighter">(F&Q)QUANTUM <span class="text-cyan-400">QUERIES.</span></h2>
+        <h2 class="text-4xl md:text-6xl font-black mb-20 text-center tracking-tighter">QUANTUM <span class="text-cyan-400">FAQ.</span></h2>
         <div class="space-y-4">
             <details class="group glass rounded-3xl p-6 border-white/5 cursor-default">
                 <summary class="list-none flex justify-between items-center font-bold text-lg">
@@ -1323,10 +1332,10 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
 </script>
 
 <div id="macos-dock">
-    <a href="https://wa.me/9973997087?text=" class="app-icon"><img src="whatsapp.jpg" alt="WhatsApp explorer"></a>
+    <a href="https://wa.me/919973997087" class="app-icon"><img src="whatsapp.jpg" alt="WhatsApp explorer"></a>
     <a href="https://www.instagram.com/yadav._.veer" target="_blank" class="app-icon"><img src="instagram.jpg" alt="Instagram explorer"></a>
     <a href="https://www.youtube.com/@dangereditz19" target="_blank" class="app-icon"><img src="youtube.jpg" alt="YouTube explorer"></a>
-    <a href="https://mail.google.com/mail/u/0/?tab=rm&ogbl#inbox?compose=CllgCHrfSnNvFCbjdRqGtzchSRtQTFbpwZBzbNPTHXRrWrPsMrSsnvlbVjsBxlqcLXpGKvqPPGq" target="_blank" class="app-icon"><img src="gmail.jpg" alt="Gmail explorer"></a>
+    <a href="mailto:veer824231@gmail.com" class="app-icon"><img src="gmail.jpg" alt="Gmail explorer"></a>
     
     <a onclick="openAppPhoto(this)" id="photo-icon" class="app-icon" style="cursor: default;">
         <img src="myphoto.jpg" alt="Veer Explorex Images">
@@ -1365,7 +1374,7 @@ html:not(.light) #vx-notification-panel{background:rgba(15,23,42,.96);color:#e2e
         setTimeout(() => {
             const dock = document.getElementById('macos-dock');
             if(dock) dock.classList.add('show');
-        }, 12000); 
+        }, 1500); 
     });
 
     // Naya Animation Logic
